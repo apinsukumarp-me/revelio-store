@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Revelio Store — Digital Store</title>
+<meta name="description" content="Explore products and digital offers at Revelio Store.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Revelio Store — Digital Store">
+<meta property="og:description" content="Explore products and digital offers at Revelio Store.">
+<meta property="og:url" content="https://reveal-three-alpha.vercel.app/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Revelio Store — Digital Store">
+<meta name="twitter:description" content="Explore products and digital offers at Revelio Store.">
+<style>
+:root{--primary:#2878f0;--secondary:#eaf2ff;--bg:#f7f7fb;--card:#fff;--text:#202033;--muted:#707087;--line:#e8e7ef}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(--text)}
+button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:10px 14px;background:var(--primary);color:white;font-weight:650}
+button.secondary{background:var(--secondary);color:var(--primary)}button.danger{background:#e5484d}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(4%,calc((100% - 1120px)/2));background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800}.brand img{width:42px;height:42px;object-fit:contain;border-radius:10px}.brand small{display:block;font-weight:400;color:var(--muted)}
+.header-actions{display:flex;gap:8px;align-items:center}.header-actions input{width:min(260px,35vw)}
+#themeToggle{
+ width:34px;height:34px;padding:0;
+ display:inline-flex;align-items:center;justify-content:center;
+ border-radius:9px;
+ background:var(--card);color:var(--muted);
+ border:1px solid var(--line);
+ box-shadow:none;
+ font-size:19px;line-height:1;
+ transition:background .18s,border-color .18s,color .18s;
+}
+#themeToggle:hover{background:var(--secondary);color:var(--text);border-color:var(--line)}
+#themeToggle:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+body.dark #themeToggle{background:var(--card);color:var(--muted);border-color:var(--line);box-shadow:none}
+input,textarea,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;background:white;color:#222}
+main{max-width:1120px;margin:24px auto;padding:0 18px 100px}
+.banner{display:none;position:relative;margin-bottom:26px;border-radius:18px;overflow:hidden;background:var(--secondary);min-height:160px}
+.banner img{display:block;width:100%;max-height:340px;object-fit:cover}.banner-copy{padding:20px}
+h1,h2,h3{margin:0 0 12px}.muted{color:var(--muted)}.section-head{display:flex;justify-content:space-between;align-items:center;margin:28px 0 14px}
+.grid{display:grid;grid-template-columns:1fr;gap:0}
+.card{display:flex;align-items:center;gap:10px;background:var(--card);border:0;border-bottom:1px solid var(--line);border-radius:0;overflow:hidden;box-shadow:none;padding:10px 12px;min-height:88px}
+.product-img{width:58px;height:58px;flex:0 0 58px;object-fit:cover;background:var(--secondary);border:1px solid var(--line);border-radius:12px}
+.card-body{padding:0;min-width:0;flex:1}.card h3{font-size:15px;line-height:1.2;font-weight:600;margin:0 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.card-body .muted{font-size:12px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 0 3px}.price{font-weight:700;font-size:16px;color:var(--primary)}.rating{display:inline-flex;align-items:center;gap:3px;margin-left:8px;font-size:12px;font-weight:700;color:#d99a16;white-space:nowrap;line-height:1}.rating .star{font-size:12px;line-height:1;font-family:Arial,sans-serif;font-weight:400}.old{color:var(--muted);text-decoration:line-through;font-size:14px;margin-right:7px}.badge{display:inline-block;background:#ffe9e9;color:#c72d38;border-radius:20px;padding:4px 8px;font-size:12px;font-weight:800;margin-left:6px}.badge.free-badge{background:#dcfce7;color:#15803d}
+.vote-box{display:inline-flex;align-items:center;gap:18px;margin-top:10px;width:max-content;max-width:100%;background:transparent}.vote-box button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:0;padding:7px 4px;border:0;border-radius:8px;background:transparent;color:var(--muted);font-size:14px;font-weight:500;line-height:1.2;box-shadow:none}.vote-box button svg{width:21px;height:21px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:color .15s,fill .15s,transform .15s}.vote-box button.selected{background:transparent;color:#065fd4;box-shadow:none}.vote-box button.selected svg{fill:#065fd4;stroke:#065fd4}.vote-box button:active svg{transform:scale(.9)}.vote-box button:focus-visible{outline:2px solid var(--primary);outline-offset:2px}.vote-note{font-size:10px;color:var(--muted);margin-top:5px}.product-price-row{display:flex;align-items:center;gap:7px;min-height:20px;white-space:nowrap}.product-offer-slot{height:22px;display:flex;align-items:center;margin-top:2px}.product-offer-slot .badge{margin:0;padding:3px 8px;line-height:1.2}
+.card-actions{display:flex;align-items:center;gap:6px;margin:0 0 0 auto;flex:0 0 auto}.card-actions button{flex:0 0 auto;min-height:36px}.card-actions button:first-child{width:34px;height:36px;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font-size:21px;font-weight:400;box-shadow:0 2px 6px #0000000b}.card-actions button:last-child{width:94px;min-width:94px;height:36px;border-radius:10px;padding:0 5px;font-size:10px;white-space:nowrap;box-shadow:0 3px 8px #6c4cf133}.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}.tabs button.active{background:var(--text)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:16px 0}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field label{display:block;font-size:13px;font-weight:700;margin:0 0 6px}.field.full{grid-column:1/-1}
+.hidden{display:none!important}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:5px;padding:9px 8px calc(9px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);z-index:6}
+nav button{background:transparent;color:var(--muted);padding:9px 11px;font-size:12px}#navAdmin, nav button[onclick*="openAdmin"]{display:none!important}nav button.active{background:var(--secondary);color:var(--primary)}
+.empty{text-align:center;padding:35px;color:var(--muted)}
+.page-unavailable{min-height:55vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px 18px;color:var(--muted);font-size:18px;font-weight:600}
+.contact-list{display:flex;flex-direction:column;gap:0}.contact-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 4px;border-bottom:1px solid var(--line);color:var(--text);text-decoration:none;font-weight:650}.contact-item:last-child{border-bottom:0}.contact-item span:last-child{color:var(--primary);font-size:13px}.contact-item:active{opacity:.7}
+footer{text-align:center;color:var(--muted);padding:30px 10px;font-size:13px}
+.modal{position:fixed;inset:0;background:#14132299;display:grid;place-items:center;padding:18px;z-index:10}.modal-box{width:min(520px,100%);max-height:90vh;overflow:auto;background:white;border-radius:16px;padding:20px}
+#toast{position:fixed;top:75px;right:16px;background:#222;color:#fff;padding:12px 16px;border-radius:10px;display:none;z-index:20}
+body.dark{--bg:#151521;--card:#202031;--text:#f3f2fb;--muted:#aaa8bd;--line:#39384c;--secondary:#30294b}body.dark input,body.dark textarea,body.dark select{background:#29283a;color:#fff;border-color:var(--line)}body.dark nav,body.dark header{background:#202031}
+
+.admin-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0 22px}
+.admin-stat{display:flex;align-items:center;gap:12px;min-width:0;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 14px #00000008}
+.admin-stat-icon{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border-radius:12px;background:var(--secondary);font-size:21px}
+.admin-stat-label{color:var(--muted);font-size:12px;font-weight:650;margin-bottom:4px}
+.admin-stat strong{display:block;font-size:25px;line-height:1.1;color:var(--text)}
+@media(max-width:700px){.admin-overview{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 12px 18px}.admin-stat{padding:12px;gap:9px}.admin-stat-icon{width:36px;height:36px;flex-basis:36px;font-size:18px}.admin-stat strong{font-size:22px}.admin-stat-label{font-size:11px}}
+
+@media(max-width:600px){header{padding:10px 12px}.brand small{display:none}.header-actions input{width:115px}.header-actions #themeToggle{width:32px;height:32px;font-size:18px}.form-grid{grid-template-columns:1fr}nav{gap:2px}nav button{font-size:13px;padding:10px 9px}main{padding:0 0 100px}.section-head{padding:0 14px}.card{gap:8px;padding:9px 10px;min-height:78px}.product-img{width:54px;height:54px;flex-basis:54px;border-radius:11px}.card-body{flex:1;min-width:0}.card h3{font-size:14px;line-height:1.2;margin-bottom:3px}.card-body .muted{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 0 3px}.price{font-size:15px}.card-actions{gap:5px}.card-actions button:first-child{width:32px;height:34px;font-size:20px}.card-actions button:last-child{width:88px;min-width:88px;height:34px;padding:0 3px;font-size:9px}}
+
+/* Only the app action buttons are blue; Bag stays red. */
+.card-actions button:first-child,
+.card-actions button:last-child {background:#2878f0;color:#fff;border-color:#2878f0}
+.card-actions button:first-child {box-shadow:0 2px 6px #2878f033}
+.card-actions button:last-child {box-shadow:0 3px 8px #2878f033}
+#bagButton {background:#e5484d;color:#fff}
+#bagButton:hover {background:#cc353b}
+
+.card-actions button:last-child{font-size:12px;font-weight:800;letter-spacing:.15px}
+.ad-overlay{position:fixed;inset:0;background:#080810dd;z-index:60;display:flex;align-items:center;justify-content:center;padding:18px}.ad-box{position:relative;width:min(560px,100%);max-height:90vh;overflow:auto;background:var(--card);color:var(--text);border-radius:16px;padding:16px;text-align:center}.ad-box img,.ad-box video{display:block;width:100%;max-height:65vh;object-fit:contain;border-radius:10px}.ad-close{position:absolute;right:10px;top:10px;background:#222;color:#fff;border:1px solid #fff8;border-radius:50%;width:38px;height:38px;padding:0;font-size:22px}.ad-label{font-size:11px;letter-spacing:1px;color:var(--muted);margin:0 44px 10px 0;text-align:left}.photo-viewer{position:fixed;inset:0;background:#080810f2;z-index:50;display:flex;align-items:center;justify-content:center;padding:18px}
+.photo-viewer img{max-width:96vw;max-height:92vh;object-fit:contain;user-select:none;-webkit-user-drag:none}
+.photo-viewer button{position:absolute;top:18px;right:18px;background:#ffffff22;border:1px solid #ffffff55;color:white;font-size:22px;width:44px;height:44px;padding:0}
+.protected-photo{user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none}
+
+.card{transition:background .18s ease,border-color .18s ease}
+.card:hover{background:color-mix(in srgb,var(--card) 94%,var(--primary) 6%)}
+.card-actions button{font-size:11px;font-weight:800;letter-spacing:.15px}
+.card-actions button:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.product-img{cursor:zoom-in}
+@media(max-width:600px){.card{align-items:center}.card-actions button:last-child{font-size:9px}}
+
+/* FIX: compact, fixed-size thumbnails and stable horizontal product rows */
+.card{
+  display:grid !important;
+  grid-template-columns:64px minmax(0,1fr) auto !important;
+  align-items:center !important;
+  gap:10px !important;
+  width:100%;
+  min-width:0;
+  overflow:hidden;
+}
+.card > .product-img{
+  display:block !important;
+  width:64px !important;
+  min-width:64px !important;
+  max-width:64px !important;
+  height:64px !important;
+  min-height:64px !important;
+  max-height:64px !important;
+  aspect-ratio:1 / 1;
+  flex:0 0 64px !important;
+  object-fit:cover !important;
+  border-radius:12px !important;
+}
+.card-body{
+  min-width:0 !important;
+  width:100%;
+  overflow:hidden;
+}
+.card h3,.card-body .muted{
+  max-width:100%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.card .product-price-row{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:4px 7px;
+  min-width:0;
+  white-space:normal;
+}
+.card .product-offer-slot{max-width:100%;overflow:hidden}
+.card-actions{
+  display:flex !important;
+  align-items:center !important;
+  justify-content:flex-end;
+  gap:5px !important;
+  min-width:0;
+  max-width:100%;
+  margin:0 !important;
+  flex:0 0 auto !important;
+}
+.card-actions button:first-child{
+  width:32px !important;min-width:32px !important;height:34px !important;flex:0 0 32px !important;
+}
+.card-actions button:last-child{
+  width:86px !important;min-width:86px !important;max-width:86px !important;height:34px !important;
+  padding:0 3px !important;flex:0 0 86px !important;white-space:nowrap !important;font-size:10px !important;
+}
+@media(max-width:380px){
+  .card{
+    grid-template-columns:58px minmax(0,1fr) auto !important;
+    gap:7px !important;padding-left:8px !important;padding-right:8px !important;
+  }
+  .card > .product-img{
+    width:58px !important;min-width:58px !important;max-width:58px !important;
+    height:58px !important;min-height:58px !important;max-height:58px !important;flex-basis:58px !important;
+  }
+  .card-actions{gap:4px !important}
+  .card-actions button:first-child{width:29px !important;min-width:29px !important;flex-basis:29px !important}
+  .card-actions button:last-child{
+    width:76px !important;min-width:76px !important;max-width:76px !important;flex-basis:76px !important;
+    font-size:9px !important;
+  }
+}
+
+
+/* Revelio Store startup loader */
+
+
+/* Neat, responsive image frames for externally linked app/product photos */
+.product-photo-frame{width:100%;max-width:100%;min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:var(--secondary)}
+.product-photo-frame.main{width:clamp(112px,28vw,160px);height:clamp(112px,28vw,160px);flex:0 0 auto;display:grid;place-items:center;padding:8px}
+.product-photo-frame.main img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;border-radius:10px}
+.gallery-frame{aspect-ratio:4/3;min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:13px;background:var(--secondary)}
+.gallery-frame img{display:block;width:100%;height:100%;object-fit:contain;padding:5px;cursor:zoom-in}
+.photo-viewer{position:fixed!important;inset:0!important;z-index:1000!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:56px 12px 18px!important;background:rgba(8,8,16,.94)!important;overflow:hidden!important}
+.photo-viewer img{display:block!important;width:auto!important;height:auto!important;max-width:96vw!important;max-height:calc(100dvh - 90px)!important;object-fit:contain!important;margin:auto!important}
+.photo-viewer button{position:absolute!important;top:12px!important;right:14px!important;width:42px!important;height:42px!important;padding:0!important;border-radius:50%!important;background:#fff!important;color:#222!important;font-size:28px!important;line-height:1!important;z-index:2!important}
+@media(max-width:600px){.product-photo-frame.main{width:116px;height:116px}.gallery-frame{aspect-ratio:4/3}}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="brand"><img id="logoView" alt="Logo" src="" onerror="this.style.display='none'"><div><span id="brandName">Revelio Store</span><small id="brandTagline">Digital Store</small></div></div>
+ <div class="header-actions"><input id="search" placeholder="Search apps..." aria-label="Search apps" oninput="render()"><button id="themeToggle" onclick="toggleDark()" aria-label="Switch to dark mode" title="Switch theme"><span id="themeIcon" aria-hidden="true">☾</span></button><button id="bagButton" class="danger" onclick="showCart()">Bag <span id="cartCount">0</span></button></div>
+</header>
+<main>
+ <section id="banner" class="banner"><img id="bannerImage" alt="Promotion poster"><div class="banner-copy" id="bannerCopy"></div></section>
+ <section id="pageUnavailable" class="page-unavailable hidden">This page is not available at this time</section>
+ <section id="homeView">
+  <div class="section-head"><div><h1 id="welcomeTitle">Digital Store</h1><div id="siteDescription" class="muted">Discover apps, digital products and courses.</div></div></div>
+  <div class="section-head"><h2>Apps</h2><span class="muted" id="productCount"></span></div>
+  <div id="products" class="grid"></div>
+ </section>
+ <section id="productDetailView" class="hidden">
+  <button class="secondary" onclick="showView('homeView',document.querySelector('nav button:nth-child(1)'))">← Back to Apps</button>
+  <div id="productDetailContent" class="panel" style="margin-top:16px"></div>
+ </section>
+ <section id="coursesView" class="hidden"><div class="section-head"><h1>Courses</h1><span class="muted" id="courseCount"></span></div><div id="courses" class="grid"></div></section>
+ <section id="productsView" class="hidden"><div class="section-head"><h1>Products</h1><span class="muted" id="standaloneProductCount"></span></div><div id="standaloneProducts" class="grid"></div></section>
+ <section id="offersView" class="hidden"><h1>Special Offers</h1><p class="muted">Explore products with active discounts.</p><div id="offers" class="grid"></div></section>
+ <section id="listView" class="hidden"><h1 id="myListHeading" title=""><span id="myListAdminTrigger" style="display:inline-block;touch-action:none;user-select:none;-webkit-user-select:none">M</span>y List</h1><div id="cartItems" class="panel"></div></section>
+ <section id="contactView" class="hidden"><h1>Contact</h1><div class="panel"><div id="contactLinks" class="contact-list"></div></div></section>
+ <section id="adminLogin" class="hidden"><div class="panel" style="max-width:360px;margin:40px auto"><input id="pin" type="email" autocomplete="username" placeholder="Admin email" aria-label="Admin email" onkeydown="if(event.key==='Enter')login()"><input id="adminPassword" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" style="margin-top:8px" onkeydown="if(event.key==='Enter')login()"><button style="width:100%;margin-top:12px" onclick="login()">OK</button><p id="loginError" style="color:#d33"></p></div></section>
+ <section id="adminView" class="hidden">
+  <div class="section-head"><div><h1>Admin Dashboard</h1><p class="muted">Manage your store content and settings.</p></div><button class="danger" onclick="logout()">Log out</button></div>
+  <div class="admin-overview" aria-label="Store overview">
+   <div class="admin-stat"><span class="admin-stat-icon">📱</span><div><div class="admin-stat-label">Total Apps</div><strong id="adminAppTotal">0</strong></div></div>
+   <div class="admin-stat"><span class="admin-stat-icon">📚</span><div><div class="admin-stat-label">Total Courses</div><strong id="adminCourseTotal">0</strong></div></div>
+   <div class="admin-stat"><span class="admin-stat-icon">🛍️</span><div><div class="admin-stat-label">Total Products</div><strong id="adminProductTotal">0</strong></div></div>
+   <div class="admin-stat"><span class="admin-stat-icon">🎁</span><div><div class="admin-stat-label">Active Offers</div><strong id="adminOfferTotal">0</strong></div></div>
+  </div>
+  <div class="tabs">
+   <button class="active" onclick="setAdminType('app',this)">Apps</button><button onclick="adminTab('coursesAdmin',this)">Courses</button><button onclick="setAdminType('product',this)">Products</button><button onclick="adminTab('offersAdmin',this)">Offers</button><button onclick="adminTab('bannerAdmin',this)">Homepage Poster</button><button onclick="adminTab('adsAdmin',this)">Ads</button><button onclick="adminTab('settingsAdmin',this)">Website Settings</button>
+  </div>
+  <div id="productsAdmin" class="admin-tab panel">
+   <h2 id="productAdminHeading">Add / Edit App</h2><input id="editId" type="hidden">
+   <div class="form-grid">
+    <input id="pType" type="hidden" value="app">
+     <div class="field"><label id="pNameLabel">App name</label><input id="pName" placeholder="App name"></div>
+    <div class="field"><label>Price (₹)</label><input id="pPrice" type="number" min="0" placeholder="349"></div>
+    <div class="field"><label>Star rating (0–5)</label><input id="pRating" type="number" min="0" max="5" step="0.1" placeholder="4.5"></div>
+    <div class="field"><label>Starting likes 👍</label><input id="pLikes" type="number" min="0" step="1" value="0" placeholder="0"></div>
+    <div class="field"><label>Starting dislikes 👎</label><input id="pDislikes" type="number" min="0" step="1" value="0" placeholder="0"></div>
+    <div class="field"><label>Individual app offer (%)</label><input id="pDiscount" type="number" min="0" max="100" step="1" placeholder="Leave blank to use global offer"></div>
+    <div class="field full"><label><input id="pFree" type="checkbox" style="width:auto;margin-right:8px">Free or not — tick this box to make this app/product FREE</label></div>
+    <div class="field full"><label>App logo / main product image URL (paste link)</label><input id="pImage" type="url" placeholder="https://i.ibb.co/..." inputmode="url"></div>
+    <div class="field full"><label>Gallery image URLs (up to 5, one URL per line)</label><textarea id="pGallery" rows="3" placeholder="https://i.ibb.co/image-1.jpg&#10;https://i.ibb.co/image-2.jpg"></textarea></div>
+    <div class="field full"><label>Related YouTube video link</label><input id="pYoutube" type="url" placeholder="https://www.youtube.com/watch?v=..."></div>
+    <div class="field full"><label>Short description</label><textarea id="pDesc" rows="2" placeholder="A short introduction to this app"></textarea></div>
+    <div class="field full"><label>Long description</label><textarea id="pLongDesc" rows="6" placeholder="Write the complete app description, how it works, and what customers should know"></textarea></div>
+    <div class="field full"><label>Features / additional details</label><textarea id="pDetails" rows="3"></textarea></div>
+   </div><div class="row" style="margin-top:12px"><button onclick="saveProduct()">Save</button><button class="secondary" onclick="clearProductForm()">Clear form</button></div>
+   <h3 style="margin-top:24px">Existing products</h3><div id="adminProducts"></div>
+  </div>
+  <div id="offersAdmin" class="admin-tab panel hidden"><h2>Global Offers</h2><p class="muted">Set one offer for all apps/products here, or set a different offer for each item in Manage Apps → Edit App. An individual offer overrides the global offer.</p><div class="field"><label>Discount percentage</label><input id="discount" type="number" min="0" max="100" placeholder="20"></div><div class="row" style="margin-top:12px"><button onclick="applyDiscount()">Apply offer</button><button class="secondary" onclick="removeDiscount()">Remove all offers</button></div><p id="offerStatus" class="muted"></p></div>
+  <div id="bannerAdmin" class="admin-tab panel hidden"><h2>Homepage Banner Management</h2><div class="field"><label>Promotional poster image URL (paste link)</label><input id="posterFile" type="url" placeholder="https://i.ibb.co/..." inputmode="url"></div><div class="form-grid" style="margin-top:10px"><div class="field"><label>Banner title</label><input id="posterTitle"></div><div class="field"><label>Button text (optional)</label><input id="posterButton"></div><div class="field full"><label>Short description</label><textarea id="posterDesc"></textarea></div></div><div class="row" style="margin-top:12px"><button onclick="saveBanner()">Save banner</button><button class="secondary" onclick="removeBanner()">Remove banner</button></div><p class="muted">The latest saved poster is shown at the top of the homepage.</p></div>
+  <div id="settingsAdmin" class="admin-tab panel hidden"><h2>Website Settings</h2><div class="form-grid">
+   <div class="field"><label>Website name</label><input id="sName"></div><div class="field"><label>Tagline</label><input id="sTag"></div>
+   <div class="field full"><label>Website description</label><textarea id="sDesc"></textarea></div>
+   <div class="field"><label>Website logo image URL</label><input id="sLogo" type="url" placeholder="https://i.ibb.co/..." inputmode="url"></div><div class="field"><label>Primary colour</label><input id="sColor" type="color" value="#6c4cf1"></div>
+   <div class="field"><label>Phone number</label><input id="sWhats" placeholder="Country code + number"></div><div class="field"><label>Telegram link</label><input id="sTelegram" placeholder="https://t.me/..."></div>
+   <div class="field"><label>Instagram link</label><input id="sInstagram"></div><div class="field"><label>Contact email</label><input id="sEmail" type="email"></div>
+   <div class="field full"><label>Copyright text</label><input id="sCopyright"></div>
+   <div class="field full"><h3 style="margin:8px 0">Page Availability</h3><p class="muted">Turn each page on or off for visitors. When turned off, visitors will see an unavailable message.</p></div>
+   <div class="field full"><label><input id="sShowApps" type="checkbox" checked style="width:auto;margin-right:8px">Show Apps page</label></div>
+   <div class="field full"><label><input id="sShowCourses" type="checkbox" checked style="width:auto;margin-right:8px">Show Courses page</label></div>
+   <div class="field full"><label><input id="sShowProducts" type="checkbox" checked style="width:auto;margin-right:8px">Show Products page</label></div>
+  </div><button style="margin-top:12px" onclick="saveSettings()">Save website settings</button><hr style="border:0;border-top:1px solid var(--line);margin:20px 0"><h3>Change admin password</h3><input id="newPin" inputmode="numeric" maxlength="6" placeholder="New 6-digit password"><button class="secondary" style="margin-top:10px" onclick="changePin()">Change password</button></div>
+
+  <div id="adsAdmin" class="admin-tab panel hidden">
+   <h2>Advertisement Settings</h2>
+   <p class="muted">Set an ad to appear when visitors open the website, and choose whether it repeats.</p>
+   <div class="form-grid">
+    <div class="field full"><label><input id="adEnabled" type="checkbox" style="width:auto;margin-right:8px">Enable website opening ad</label></div>
+    <div class="field"><label>Ad type</label><select id="adType"><option value="image">Photo Ad</option><option value="video">Video Ad</option></select></div>
+    <div class="field"><label>Repeat interval (minutes; 0 = show every time website is opened or resumed)</label><input id="adRepeat" type="number" min="0" max="1440" value="0"></div>
+    <div class="field full"><label>Advertisement image or video URL (paste link)</label><input id="adMedia" type="url" placeholder="https://i.ibb.co/... or direct video URL" inputmode="url"></div>
+    <div class="field full"><label>Ad heading (optional)</label><input id="adTitle"></div>
+    <div class="field full"><label>Ad description (optional)</label><textarea id="adDescription" rows="2"></textarea></div>
+    <div class="field full"><label>Ad destination link (optional)</label><input id="adLink" type="url" placeholder="https://example.com"></div>
+   </div>
+   <div class="row" style="margin-top:12px"><button onclick="saveAdSettings()">Add This Advertisement</button><button class="secondary" onclick="previewAd()">Preview Ad</button><button class="danger" onclick="disableAd()">Disable All Ads</button></div>
+   <p class="muted" id="adStatus" style="margin-top:12px">Paste a direct image or video URL above, then tap “Add This Advertisement”. Repeat to add more ads.</p>
+   <h3 style="margin-top:20px">Saved Advertisements</h3>
+   <div id="savedAdsList"></div>
+  </div>
+  <div id="coursesAdmin" class="admin-tab panel hidden"><h2>Add / Edit Course</h2><input id="cEditId" type="hidden"><div class="form-grid"><div class="field"><label>Course name</label><input id="cName"></div><div class="field"><label>Price (₹)</label><input id="cPrice" type="number" min="0"></div><div class="field"><label>Star rating (0–5)</label><input id="cRating" type="number" min="0" max="5" step="0.1" placeholder="4.5"></div><div class="field"><label>Starting likes 👍</label><input id="cLikes" type="number" min="0" step="1" value="0" placeholder="0"></div><div class="field"><label>Starting dislikes 👎</label><input id="cDislikes" type="number" min="0" step="1" value="0" placeholder="0"></div><div class="field"><label>Individual course offer (%)</label><input id="cDiscount" type="number" min="0" max="100" step="1" placeholder="Optional discount"></div><div class="field full"><label><input id="cFree" type="checkbox" style="width:auto;margin-right:8px">Free or not — tick this box to make this course FREE</label></div><div class="field full"><label>Course main photo URL (paste link)</label><input id="cImage" type="url" placeholder="https://i.ibb.co/..." inputmode="url"></div><div class="field full"><label>Course gallery image URLs (up to 5, one URL per line)</label><textarea id="cGallery" rows="3" placeholder="https://i.ibb.co/course-1.jpg&#10;https://i.ibb.co/course-2.jpg"></textarea></div><div class="field full"><label>Short description</label><textarea id="cDesc" rows="2"></textarea></div><div class="field full"><label>Full course details</label><textarea id="cLongDesc" rows="5"></textarea></div><div class="field full"><label>Course features / what is included</label><textarea id="cDetails" rows="3"></textarea></div><div class="field full"><label>Related YouTube video link</label><input id="cYoutube" type="url" placeholder="https://www.youtube.com/watch?v=..."></div></div><div class="row" style="margin-top:12px"><button onclick="saveCourse()">Save Course</button><button class="secondary" onclick="clearCourseForm()">Clear form</button></div><h3 style="margin-top:22px">Existing courses</h3><div id="adminCourses"></div></div>
+ </section>
+ <footer id="footer">© <span id="copyright">Revelio Store</span></footer>
+</main>
+<nav aria-label="Main navigation">
+ <button class="active" onclick="showView('homeView',this)">⌂ APPS</button><button onclick="showView('coursesView',this)">▣ COURSES</button><button onclick="showView('productsView',this)">▤ PRODUCTS</button><button onclick="showView('offersView',this)">％ OFFERS</button><button onclick="showView('contactView',this)">✉ CONTACT</button>
+</nav>
+<div id="toast"></div><div id="modal" class="modal hidden" onclick="if(event.target===this)closeModal()"><div class="modal-box" id="modalContent"></div></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
+import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
+
+// Replace these values with your Firebase project's Web App configuration.
+const firebaseConfig = {
+  apiKey: "AIzaSyBijA0HTeqGfqFLmWjbEXWyrcx33EuZ220",
+  authDomain: "reveal-site.firebaseapp.com",
+  projectId: "reveal-site",
+  storageBucket: "reveal-site.appspot.com",
+  messagingSenderId: "13025562342",
+  appId: "1:13025562342:web:06dc6232d648179821b527"
+};
+let app, db, auth, firebaseReady=false;
+try {
+  const configReady=Object.values(firebaseConfig).every(v=>typeof v==="string" && v && !v.startsWith("YOUR_"));
+  if(!configReady) throw new Error("Firebase config placeholders must be replaced.");
+  app=initializeApp(firebaseConfig); db=getFirestore(app); auth=getAuth(app);
+  firebaseReady=true;
+} catch(e) { console.error("Firebase initialization:",e); }
+const stateRef=()=>doc(db,"revelioStore","main");
+window.firebaseReady=()=>firebaseReady; window.dispatchEvent(new Event("revelio-firebase-ready"));
+const withFirebaseTimeout=(promise,label)=>{
+ let timer;
+ return Promise.race([
+  promise,
+  new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+" timed out")),8000)})
+ ]).finally(()=>clearTimeout(timer));
+};
+window.firebaseLoadState=async()=>{
+ if(!firebaseReady) throw new Error("Firebase config is not set.");
+ const snap=await withFirebaseTimeout(getDoc(stateRef()),"Firebase data loading"); return snap.exists()?snap.data().state:null;
+};
+window.firebaseSaveState=async state=>{
+ if(!firebaseReady) return false;
+ await withFirebaseTimeout(setDoc(stateRef(),{state,updatedAt:new Date().toISOString()},{merge:true}),"Firebase data saving"); return true;
+};
+window.firebaseLogin=async(email,password)=>signInWithEmailAndPassword(auth,email,password);
+window.firebaseLogout=async()=>signOut(auth);
+if(auth) onAuthStateChanged(auth,user=>{
+ window.firebaseUser=user||null;
+ const nav=document.getElementById("navAdmin");
+ // Keep the Admin entry visible while signed out so the user can open the login form.
+ if(nav) nav.remove();
+ if(user && document.getElementById("adminLogin") && !document.getElementById("adminLogin").classList.contains("hidden")) {
+   showView("adminView",nav);
+   if(typeof loadSettingsForm==="function") loadSettingsForm();
+   if(typeof loadAdForm==="function") loadAdForm();
+ }
+ if(!user && document.getElementById("adminView") && !document.getElementById("adminView").classList.contains("hidden")) {
+   showView("homeView",document.querySelector("nav button:nth-child(2)"));
+ }
+});
+
+</script>
+
+<script>
+const KEY='originalDigitalStoreV1';
+const DB_NAME='revelioStoreDatabase', DB_VERSION=1;
+const defaultState={settings:{name:'Revelio Store',tag:'Digital Store',desc:'Digital apps, products and courses.',color:'#6c4cf1'},products:[],courses:[],discount:0,banner:null,ads:{enabled:false,type:'image',media:'',title:'',description:'',link:'',repeat:0},cart:[],pin:'111111',pageVisibility:{apps:true,courses:true,products:true}};
+let state=JSON.parse(localStorage.getItem(KEY)||'null')||JSON.parse(JSON.stringify(defaultState));
+let storeDB=null;
+let failedAdminAttempts=0,adminLockoutUntil=0,adminLockoutTimer=null;
+state.ads=state.ads||{enabled:false,type:'image',media:'',title:'',description:'',link:'',repeat:0};
+state.pageVisibility={apps:true,courses:true,products:true,...(state.pageVisibility||{})};
+
+function openStoreDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('data'))req.result.createObjectStore('data')};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error('Could not open local database.'))})}
+async function persist(){
+ const snapshot=state;
+ // IndexedDB remains the offline-first local copy. Cloud sync excludes accidental large inline media.
+ const cloudSnapshot=JSON.parse(JSON.stringify(snapshot));
+ const stripLarge=(v)=>{if(typeof v==='string' && v.startsWith('data:') && v.length>700000) return ''; if(Array.isArray(v)) return v.map(stripLarge); if(v&&typeof v==='object'){const o={};for(const [k,x] of Object.entries(v))o[k]=stripLarge(x);return o;} return v;};
+ try{if(window.firebaseReady?.()) await window.firebaseSaveState(stripLarge(cloudSnapshot));}
+ catch(e){console.warn('Cloud save unavailable; kept local copy:',e);}
+ let idbError=null;
+ // Primary save: IndexedDB; URL-based media references also fit the localStorage fallback.
+ try{
+  if(!storeDB)storeDB=await openStoreDB();
+  await new Promise((resolve,reject)=>{
+   let tx;
+   try{tx=storeDB.transaction('data','readwrite');tx.objectStore('data').put(snapshot,KEY)}
+   catch(e){reject(e);return}
+   tx.oncomplete=()=>resolve();
+   tx.onerror=()=>reject(tx.error||new Error('IndexedDB write failed.'));
+   tx.onabort=()=>reject(tx.error||new Error('IndexedDB save was interrupted.'));
+  });
+  // URL-based media references are small, so keep them in the local recovery copy too.
+  try{localStorage.setItem(KEY,JSON.stringify(snapshot))}catch(e){}
+  return true;
+ }catch(error){
+  idbError=error;
+  console.error('IndexedDB save failed; trying local backup:',error);
+  storeDB=null;
+ }
+ // Recovery save for browsers where IndexedDB is blocked/unavailable.
+ try{
+  localStorage.setItem(KEY,JSON.stringify(snapshot));
+  
+  return true;
+ }catch(fallbackError){
+  console.error('Local backup save failed:',fallbackError);
+  const msg=(fallbackError&&fallbackError.name==='QuotaExceededError')
+   ?'Browser storage is full. Remove some large photos and try again.'
+   :'Save failed. Allow site storage in your browser and try again.';
+  toast(msg);
+  return false;
+ }
+}
+async function initializeStore(){
+ try {
+ if(!window.firebaseReady){await new Promise(resolve=>{const timer=setTimeout(resolve,5000);window.addEventListener('revelio-firebase-ready',()=>{clearTimeout(timer);resolve()},{once:true})})}
+ try{
+  // Initialize the local database first, then prefer the latest Firestore snapshot when configured.
+  
+  storeDB=await openStoreDB();
+  const saved=await new Promise((resolve,reject)=>{
+   const tx=storeDB.transaction('data','readonly');
+   const req=tx.objectStore('data').get(KEY);
+   req.onsuccess=()=>resolve(req.result);
+   req.onerror=()=>reject(req.error||new Error('Could not read saved data.'));
+  });
+  if(saved){state=saved;}
+  else{
+   // If the database is empty, recover the last complete local backup when available.
+   try{const backup=localStorage.getItem(KEY);if(backup){const parsed=JSON.parse(backup);if(parsed&&typeof parsed==='object')state={...state,...parsed}}}catch(e){}
+   await persist();
+  }
+  try{
+   if(window.firebaseReady?.()){
+    const cloud=await window.firebaseLoadState();
+    if(cloud && typeof cloud==='object') state={...state,...cloud,settings:{...state.settings,...(cloud.settings||{})}};
+   }
+  }catch(e){console.warn('Firestore load unavailable; using IndexedDB/local backup:',e);}
+  
+ }catch(error){
+  console.error('Database load failed; trying local backup:',error);
+  storeDB=null;
+  try{const backup=localStorage.getItem(KEY);if(backup){const parsed=JSON.parse(backup);if(parsed&&typeof parsed==='object')state={...state,...parsed}}}
+  catch(e){console.error('Local backup load failed:',e)}
+  
+ }
+ await persist();
+ render();
+ showView('homeView',document.querySelector('nav button:nth-child(1)'));
+ startAdSchedule();
+
+
+ } finally {
+ }
+}
+
+function toast(msg){
+ const text=String(msg||'');
+ if(/database|indexeddb|firebase|firestore|saved offline|saved in this browser|browser backup storage|storage is full|allow site storage|save failed/i.test(text))return;
+ let t=document.getElementById('toast');t.textContent=text;t.style.display='block';setTimeout(()=>t.style.display='none',2500)
+}
+function cleanMediaUrl(value,label='image'){const url=String(value||'').trim();if(!url)return '';let parsed;try{parsed=new URL(url)}catch(e){throw new Error('Enter a valid '+label+' URL beginning with https:// or http://.')}if(!['https:','http:'].includes(parsed.protocol))throw new Error('Only HTTPS or HTTP media URLs are allowed.');return url}
+function galleryUrls(value){return String(value||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,5).map(url=>cleanMediaUrl(url,'gallery image'));}
+function discountFor(p){if(p.free===true)return 100;return p.discount!==undefined&&p.discount!==null&&p.discount!==''?Math.max(0,Math.min(100,Number(p.discount)||0)):Math.max(0,Math.min(100,Number(state.discount)||0))}
+function price(p){return Number((Number(p.price)*(1-discountFor(p)/100)).toFixed(2))}
+function displayPrice(p){return discountFor(p)>=100?'':'₹'+price(p).toFixed(2)}
+function offerText(p){return discountFor(p)>=100?'FREE':discountFor(p)+'% OFF'}
+const VOTE_KEY='revelioItemVotesV1';
+function getVisitorVotes(){try{return JSON.parse(localStorage.getItem(VOTE_KEY)||'{}')||{}}catch(e){return {}}}
+function voteKey(kind,id){return `${kind}:${id}`}
+function voteCounts(item,kind){const votes=getVisitorVotes(),mine=votes[voteKey(kind,item.id)]||'';return {likes:Math.max(0,Number(item.likes)||0)+(mine==='like'?1:0),dislikes:Math.max(0,Number(item.dislikes)||0)+(mine==='dislike'?1:0),mine}}
+function voteMarkup(item,kind){const c=voteCounts(item,kind);return `<div class="vote-box" role="group" aria-label="Rate ${esc(item.name)}"><button type="button" class="${c.mine==='like'?'selected':''}" aria-pressed="${c.mine==='like'}" onclick="voteOnItem('${kind}','${item.id}','like')" title="Like"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v11H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3Zm0 0 5-8c1.8 0 2.5 1.2 2 3l-1 5h6.2a2 2 0 0 1 2 2.4l-1.4 7a2 2 0 0 1-2 1.6H7"/></svg><span id="likeCount-${kind}-${item.id}">${c.likes}</span></button><button type="button" class="${c.mine==='dislike'?'selected':''}" aria-pressed="${c.mine==='dislike'}" onclick="voteOnItem('${kind}','${item.id}','dislike')" title="Dislike"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14V3H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3Zm0 0 5 8c1.8 0 2.5-1.2 2-3l-1-5h6.2a2 2 0 0 0 2-2.4l-1.4-7a2 2 0 0 0-2-1.6H7"/></svg><span id="dislikeCount-${kind}-${item.id}">${c.dislikes}</span></button></div>`}
+function voteOnItem(kind,id,choice){const key=voteKey(kind,id),votes=getVisitorVotes(),previous=votes[key]||'';if(previous===choice)delete votes[key];else votes[key]=choice;try{localStorage.setItem(VOTE_KEY,JSON.stringify(votes))}catch(e){}const item=kind==='course'?state.courses.find(x=>x.id===id):state.products.find(x=>x.id===id);if(!item)return;const counts=voteCounts(item,kind);const like=document.getElementById(`likeCount-${kind}-${id}`),dislike=document.getElementById(`dislikeCount-${kind}-${id}`);if(like)like.textContent=counts.likes;if(dislike)dislike.textContent=counts.dislikes;const box=like?.closest('.vote-box');if(box){const buttons=box.querySelectorAll('button');buttons[0].classList.toggle('selected',counts.mine==='like');buttons[0].setAttribute('aria-pressed',String(counts.mine==='like'));buttons[1].classList.toggle('selected',counts.mine==='dislike');buttons[1].setAttribute('aria-pressed',String(counts.mine==='dislike'))}}
+function nonNegativeCount(value){return Math.max(0,Math.floor(Number(value)||0))}
+function productCard(p){
+ const offer=discountFor(p),discounted=offer>0,rating=Number(p.rating);
+ const kind=p.type==='course'?'course':'item';
+ const detailLabel=kind==='course'?'COURSE DETAILS':'APP DETAIL';
+ const plus=kind==='course'?'':`<button class="secondary" aria-label="Add ${esc(p.name)} to list" onclick="addCart('${p.id}')">＋</button>`;
+ return `<article class="card">
+  ${p.image?`<img class="product-img protected-photo" src="${p.image}" alt="${esc(p.name)}" draggable="false" oncontextmenu="return false" onclick="openPhoto(this.src)" style="cursor:zoom-in">`:`<div class="product-img" aria-hidden="true"></div>`}
+  <div class="card-body"><h3>${esc(p.name)}</h3>${p.desc?`<p class="muted">${esc(p.desc)}</p>`:''}
+   <div class="product-price-row">${discounted&&Number(p.price)>0?`<span class="old">₹${Number(p.price).toFixed(2)}</span>`:''}${displayPrice(p)?`<span class="price">${displayPrice(p)}</span>`:''}
+   ${Number.isFinite(rating)&&p.rating!==''&&p.rating!=null?`<span class="rating"><span class="rating-number">${rating.toFixed(1)}</span><span class="star" aria-hidden="true">★</span></span>`:''}</div>
+   <div class="product-offer-slot">${discounted?`<span class="badge ${offer>=100?'free-badge':''}">${offerText(p)}</span>`:''}</div>
+  </div><div class="card-actions">${plus}<button onclick="details('${p.id}','${kind}')">${detailLabel}</button></div>
+ </article>`;
+}
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){document.documentElement.style.setProperty('--primary',state.settings.color||'#6c4cf1');document.getElementById('brandName').textContent=state.settings.name;document.title=state.settings.name;document.getElementById('brandTagline').textContent=state.settings.tag||'';document.getElementById('welcomeTitle').textContent=state.settings.name;document.getElementById('siteDescription').textContent=state.settings.desc||'';document.getElementById('copyright').textContent=state.settings.copyright||state.settings.name;let logo=document.getElementById('logoView');if(state.settings.logo){logo.src=state.settings.logo;logo.style.display='block'}else logo.style.display='none';
+let q=(document.getElementById('search').value||'').trim().toLowerCase();
+let matches=p=>((p.name||'')+' '+(p.desc||'')+' '+(p.longDesc||'')+' '+(p.details||'')).toLowerCase().includes(q);
+let apps=state.products.filter(p=>(p.type||'app')==='app'&&matches(p));
+let standalone=state.products.filter(p=>p.type==='product'&&matches(p));
+let courseMatches=state.courses.filter(c=>((c.name||'')+' '+(c.desc||'')+' '+(c.longDesc||'')+' '+(c.details||'')).toLowerCase().includes(q));
+document.getElementById('products').innerHTML=apps.map(productCard).join('')||'<div class="empty">No apps found.</div>';
+document.getElementById('productCount').textContent=apps.length+' apps';
+document.getElementById('standaloneProducts').innerHTML=standalone.map(productCard).join('')||'<div class="empty">No products found.</div>';
+document.getElementById('offers').innerHTML=state.products.filter(p=>discountFor(p)>0&&matches(p)).map(productCard).join('')||'<div class="empty">No active offers.</div>';
+document.getElementById('courses').innerHTML=courseMatches.map(c=>productCard({...c,type:'course'})).join('')||'<div class="empty">No courses found.</div>';
+document.getElementById('courseCount').textContent=courseMatches.length+' courses';
+document.getElementById('standaloneProductCount').textContent=standalone.length+' products';
+document.getElementById('cartCount').textContent=state.cart.length;renderContact();document.getElementById('cartCount').textContent=state.cart.length;renderContact();
+let b=document.getElementById('banner');if(state.banner&&state.banner.image){b.style.display='block';document.getElementById('bannerImage').src=state.banner.image;document.getElementById('bannerCopy').innerHTML=`<h2>${esc(state.banner.title||'')}</h2><p>${esc(state.banner.desc||'')}</p>${state.banner.button?`<button>${esc(state.banner.button)}</button>`:''}`}else b.style.display='none';renderAdminLists();renderAdminOverview();renderCart()}
+function renderContact(){
+ const st=state.settings||{};const links=document.getElementById('contactLinks');
+ if(!links)return;
+ const items=[];
+ if(st.instagram){const url=/^https?:\/\//i.test(st.instagram)?st.instagram:'https://'+st.instagram;items.push(`<a class="contact-item" href="${esc(url)}" target="_blank" rel="noopener"><span>Instagram</span><span>Open ↗</span></a>`)}
+ if(st.telegram){const url=/^https?:\/\//i.test(st.telegram)?st.telegram:'https://'+st.telegram;items.push(`<a class="contact-item" href="${esc(url)}" target="_blank" rel="noopener"><span>Telegram</span><span>Open ↗</span></a>`)}
+ if(st.whats){const number=String(st.whats).replace(/[^0-9]/g,'');items.push(`<a class="contact-item" href="https://wa.me/${number}" target="_blank" rel="noopener"><span>Phone Number</span><span>${esc(st.whats)}</span></a>`)}
+ if(st.email){items.push(`<a class="contact-item" href="mailto:${esc(st.email)}"><span>Email</span><span>${esc(st.email)}</span></a>`)}
+ links.innerHTML=items.length?items.join(''):'<p class="muted">Contact details will appear here.</p>';
+}
+function renderAdminOverview(){
+ const apps=state.products.filter(p=>(p.type||'app')==='app').length;
+ const products=state.products.filter(p=>p.type==='product').length;
+ const courses=state.courses.length;
+ const offers=[...state.products,...state.courses].filter(item=>discountFor(item)>0).length;
+ const values={adminAppTotal:apps,adminCourseTotal:courses,adminProductTotal:products,adminOfferTotal:offers};
+ Object.entries(values).forEach(([id,value])=>{const el=document.getElementById(id);if(el)el.textContent=value});
+}
+
+function renderAdminLists(){
+ let el=document.getElementById('adminProducts');
+ if(el)el.innerHTML=state.products.filter(p=>(p.type||'app')===(document.getElementById('pType')?.value||'app')).map(p=>`<div class="row" style="border-top:1px solid var(--line);padding:10px 0"><span>${esc(p.name)} — ₹${p.price}</span><button class="secondary" onclick="editProduct('${p.id}')">Edit</button><button class="danger" onclick="deleteProduct('${p.id}')">Delete</button></div>`).join('')||'<p class="muted">No items added yet.</p>';
+ let ce=document.getElementById('adminCourses');
+ if(ce)ce.innerHTML=state.courses.map(c=>`<div class="row" style="border-top:1px solid var(--line);padding:10px 0"><span>${esc(c.name)} — ₹${Number(c.price).toFixed(2)} ${c.rating!==undefined&&c.rating!==''?` · ★ ${Number(c.rating).toFixed(1)}`:''}</span><button class="secondary" onclick="editCourse('${c.id}')">Edit</button><button class="danger" onclick="deleteCourse('${c.id}')">Delete</button></div>`).join('')||'<p class="muted">No courses added yet.</p>';
+}
+
+function showView(id,btn){
+const search=document.getElementById('search');
+const searchConfig={
+ homeView:{placeholder:'Search apps...',label:'Search apps'},
+ productDetailView:{placeholder:'Search apps...',label:'Search apps'},
+ coursesView:{placeholder:'Search courses...',label:'Search courses'},
+ productsView:{placeholder:'Search products...',label:'Search products'},
+ offersView:{placeholder:'Search offers...',label:'Search offers'}
+};
+const config=searchConfig[id];
+if(config){search.value='';search.placeholder=config.placeholder;search.setAttribute('aria-label',config.label);}
+else{search.value='';search.placeholder='Search...';search.setAttribute('aria-label','Search');}
+render();
+const unavailable=(id==='homeView'&&state.pageVisibility?.apps===false)||(id==='coursesView'&&state.pageVisibility?.courses===false)||(id==='productsView'&&state.pageVisibility?.products===false);['homeView','productDetailView','coursesView','productsView','offersView','listView','contactView','adminLogin','adminView','pageUnavailable'].forEach(x=>document.getElementById(x).classList.add('hidden'));if(unavailable){document.getElementById('pageUnavailable').classList.remove('hidden')}else{document.getElementById(id).classList.remove('hidden')}document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');if(id==='listView')renderCart()}
+function openAdmin(){
+ const nav=document.getElementById('navAdmin');
+ if(window.firebaseUser){
+  showView('adminView',nav);loadSettingsForm();loadAdForm();return;
+ }
+ showView('adminLogin',nav);
+ document.getElementById('pin').value='';
+ document.getElementById('adminPassword').value='';
+ document.getElementById('loginError').textContent='';
+}
+function updateAdminLockoutUI(){
+ const remaining=Math.max(0,Math.ceil((adminLockoutUntil-Date.now())/1000));
+ const pin=document.getElementById('pin');
+ const loginButton=document.querySelector('#adminLogin button');
+ const error=document.getElementById('loginError');
+ if(remaining>0){
+  pin.disabled=true;if(loginButton)loginButton.disabled=true;
+  error.textContent='Please wait '+remaining+' seconds.';
+  if(!adminLockoutTimer)adminLockoutTimer=setInterval(updateAdminLockoutUI,250);
+ }else{
+  if(adminLockoutTimer){clearInterval(adminLockoutTimer);adminLockoutTimer=null;}
+  adminLockoutUntil=0;pin.disabled=false;if(loginButton)loginButton.disabled=false;
+  error.textContent='You can try entering your password again.';
+ }
+}
+async function login(){
+ const email=document.getElementById('pin').value.trim();
+ const password=document.getElementById('adminPassword').value;
+ const error=document.getElementById('loginError');
+ if(Date.now()<adminLockoutUntil){updateAdminLockoutUI();return}
+ if(!email || !password){error.textContent='Enter both admin email and password.';return}
+ try{
+  if(!window.firebaseReady?.() || typeof window.firebaseLogin!=='function') {
+   throw new Error('Firebase did not initialize. Check the Firebase config and that the site is deployed on HTTPS.');
+  }
+  const credential=await window.firebaseLogin(email,password);
+  if(!credential || !credential.user) throw new Error('Firebase sign-in did not return an authenticated user.');
+  window.firebaseUser=credential.user;
+  failedAdminAttempts=0;adminLockoutUntil=0;
+  if(adminLockoutTimer){clearInterval(adminLockoutTimer);adminLockoutTimer=null;}
+  document.getElementById('pin').disabled=false;
+  document.getElementById('adminPassword').disabled=false;
+  showView('adminView',document.getElementById('navAdmin'));
+  loadSettingsForm();loadAdForm();toast('Admin access opened');
+ }catch(e){
+  console.error('Admin login failed:',e);
+  failedAdminAttempts++;
+  if(failedAdminAttempts>=5){adminLockoutUntil=Date.now()+60000;updateAdminLockoutUI();}
+  const messages={
+   'auth/invalid-credential':'Email or password is incorrect. Check the Admin account in Firebase Authentication.',
+   'auth/wrong-password':'Incorrect password.',
+   'auth/user-not-found':'No Admin account exists with this email.',
+   'auth/invalid-email':'Enter a valid email address.',
+   'auth/too-many-requests':'Too many attempts. Please wait and try again.',
+   'auth/network-request-failed':'Network error. Check your internet connection.',
+   'auth/operation-not-allowed':'Enable Email/Password sign-in in Firebase Authentication.',
+   'auth/unauthorized-domain':'Add this website domain to Firebase Authentication → Settings → Authorized domains.'
+  };
+  error.textContent=messages[e.code]||e.message||'Login failed. Check the browser console for details.';
+ }
+}
+async function logout(){try{await window.firebaseLogout?.()}catch(e){console.warn(e)}showView('homeView',document.querySelector('nav button:nth-child(1)'))}
+function adminTab(id,btn){document.querySelectorAll('.admin-tab').forEach(x=>x.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));if(btn)btn.classList.add('active')}
+function setAdminType(type,btn){pType.value=type;productAdminHeading.textContent=type==='app'?'Add / Edit App':'Add / Edit Product';pNameLabel.textContent=type==='app'?'App name':'Product name';document.querySelectorAll('.admin-tab').forEach(x=>x.classList.add('hidden'));productsAdmin.classList.remove('hidden');document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');renderAdminLists()}
+async function saveProduct(){
+ try{
+  const name=document.getElementById('pName').value.trim();
+  const priceInput=document.getElementById('pPrice').value.trim();
+  const pr=Number(priceInput);
+  if(!name||priceInput===''||!Number.isFinite(pr)||pr<0){toast('Enter the app name and a valid price');return}
+  const editId=document.getElementById('editId').value;
+  const old=state.products.find(p=>p.id===editId);
+  const image=cleanMediaUrl(document.getElementById('pImage').value,'product image');
+  const enteredGallery=galleryUrls(document.getElementById('pGallery').value);
+  const gallery=enteredGallery.length?enteredGallery:(old?.gallery||[]);
+  const p={id:editId||String(Date.now()),type:document.getElementById('pType').value||'app',name,price:pr,desc:document.getElementById('pDesc').value,longDesc:document.getElementById('pLongDesc').value,details:document.getElementById('pDetails').value,youtube:document.getElementById('pYoutube').value.trim(),rating:document.getElementById('pRating').value===''?(old?.rating??''):Math.max(0,Math.min(5,Number(document.getElementById('pRating').value))),discount:document.getElementById('pDiscount').value===''?'':Math.max(0,Math.min(100,Number(document.getElementById('pDiscount').value))),free:document.getElementById('pFree').checked,likes:nonNegativeCount(document.getElementById('pLikes').value),dislikes:nonNegativeCount(document.getElementById('pDislikes').value),image:image||old?.image||'',gallery};
+  if(old)state.products=state.products.map(x=>x.id===p.id?p:x);else state.products.push(p);
+  const saved=await persist();if(!saved)return;clearProductForm();render();toast('Details saved successfully');
+ }catch(error){
+  console.error('Save product failed:',error);
+  if(error&&error.name==='QuotaExceededError')toast('Storage is full. Use smaller images or fewer gallery photos.');
+  else toast(error.message||'Could not save app. Please try again.');
+ }
+}
+function clearProductForm(){editId.value='';pType.value='app';pName.value='';pPrice.value='';pRating.value='';pLikes.value='0';pDislikes.value='0';pDiscount.value='';pFree.checked=false;pDesc.value='';pLongDesc.value='';pDetails.value='';pYoutube.value='';pImage.value='';pGallery.value=''}
+function editProduct(id){let p=state.products.find(x=>x.id===id);if(!p)return;editId.value=p.id;pType.value=p.type||'app';pName.value=p.name;pPrice.value=p.price;pRating.value=p.rating??'';pLikes.value=Number(p.likes)||0;pDislikes.value=Number(p.dislikes)||0;pDiscount.value=p.discount??'';pFree.checked=p.free===true;pDesc.value=p.desc||'';pLongDesc.value=p.longDesc||'';pDetails.value=p.details||'';pYoutube.value=p.youtube||'';pImage.value=p.image||'';pGallery.value=(p.gallery||[]).join('\n');window.scrollTo({top:document.getElementById('productsAdmin').offsetTop,behavior:'smooth'})}
+async function deleteProduct(id){if(!confirm('Delete this product?'))return;state.products=state.products.filter(p=>p.id!==id);if(await persist())render()}
+async function applyDiscount(){let n=Number(discount.value);if(!Number.isFinite(n)||n<0||n>100){toast('Enter a discount between 0 and 100');return}state.discount=n;if(await persist()){render();offerStatus.textContent=n===100?'100% offer is active — all apps and products are FREE.':n+'% discount is active for all apps and products.';toast('Global offer applied')}}
+async function removeDiscount(){state.discount=0;discount.value='';if(await persist()){render();offerStatus.textContent='All offers removed. Original prices are displayed.'}}
+async function saveBanner(){try{const img=cleanMediaUrl(posterFile.value,'poster image');if(!img&&!state.banner?.image){toast('Enter a poster image URL');return}state.banner={image:img||state.banner.image,title:posterTitle.value,desc:posterDesc.value,button:posterButton.value};if(await persist()){render();toast('Homepage poster updated')}}catch(e){toast(e.message)}}
+async function removeBanner(){state.banner=null;if(await persist()){render();toast('Poster removed')}}
+function loadSettingsForm(){sName.value=state.settings.name||'';sTag.value=state.settings.tag||'';sDesc.value=state.settings.desc||'';sLogo.value=state.settings.logo||'';sColor.value=state.settings.color||'#2878f0';sWhats.value=state.settings.whats||'';sTelegram.value=state.settings.telegram||'';sInstagram.value=state.settings.instagram||'';sEmail.value=state.settings.email||'';sCopyright.value=state.settings.copyright||'';sShowApps.checked=state.pageVisibility.apps!==false;sShowCourses.checked=state.pageVisibility.courses!==false;sShowProducts.checked=state.pageVisibility.products!==false}
+async function saveSettings(){try{const logo=cleanMediaUrl(sLogo.value,'logo image');Object.assign(state.settings,{name:sName.value,tag:sTag.value,desc:sDesc.value,color:sColor.value,whats:sWhats.value,telegram:sTelegram.value,instagram:sInstagram.value,email:sEmail.value,copyright:sCopyright.value});state.pageVisibility={apps:sShowApps.checked,courses:sShowCourses.checked,products:sShowProducts.checked};if(logo)state.settings.logo=logo;const saved=await persist();if(saved){render();toast('Website settings saved successfully')}}catch(error){console.error('Settings save failed:',error);toast(error.message||'Could not save website settings.')}}
+async function changePin(){toast('Admin access uses Firebase Email/Password. Change the password in Firebase Authentication or use the password-reset flow.');}
+async function saveCourse(){
+ try{
+  const name=cName.value.trim(),priceInput=cPrice.value.trim(),priceValue=Number(priceInput);
+  if(!name||priceInput===''||!Number.isFinite(priceValue)||priceValue<0){toast('Enter course name and a valid price');return}
+  const id=cEditId.value,old=state.courses.find(c=>c.id===id);
+  const image=cleanMediaUrl(cImage.value,'course image');
+  const uploaded=galleryUrls(cGallery.value);
+  const course={
+   id:id||String(Date.now()),name,price:priceValue,
+   rating:cRating.value===''?(old?.rating??''):Math.max(0,Math.min(5,Number(cRating.value))),likes:nonNegativeCount(cLikes.value),dislikes:nonNegativeCount(cDislikes.value),
+   discount:cDiscount.value===''?(old?.discount??''):Math.max(0,Math.min(100,Number(cDiscount.value))),free:cFree.checked,
+   desc:cDesc.value,longDesc:cLongDesc.value,details:cDetails.value,youtube:cYoutube.value.trim(),
+   image:image||old?.image||'',gallery:uploaded.length?uploaded:(old?.gallery||[])
+  };
+  if(old)state.courses=state.courses.map(c=>c.id===id?course:c);else state.courses.push(course);
+  if(await persist()){clearCourseForm();render();toast('Course saved successfully')}
+ }catch(e){console.error(e);toast(e.message||'Could not save course')}
+}
+function clearCourseForm(){
+ cEditId.value='';cName.value='';cPrice.value='';cRating.value='';cLikes.value='0';cDislikes.value='0';cDiscount.value='';cFree.checked=false;
+ cDesc.value='';cLongDesc.value='';cDetails.value='';cYoutube.value='';cImage.value='';cGallery.value='';
+}
+function editCourse(id){
+ const c=state.courses.find(x=>x.id===id);if(!c)return;
+ cEditId.value=c.id;cName.value=c.name||'';cPrice.value=c.price??'';cRating.value=c.rating??'';cLikes.value=Number(c.likes)||0;cDislikes.value=Number(c.dislikes)||0;
+ cDiscount.value=c.discount??'';cFree.checked=c.free===true;cDesc.value=c.desc||'';cLongDesc.value=c.longDesc||'';
+ cDetails.value=c.details||'';cYoutube.value=c.youtube||'';cImage.value=c.image||'';cGallery.value=(c.gallery||[]).join('\n');
+ document.getElementById('coursesAdmin').scrollIntoView({behavior:'smooth'});
+}
+async function deleteCourse(id){
+ if(!confirm('Delete this course from the website?'))return;
+ state.courses=state.courses.filter(c=>c.id!==id);if(await persist())render();
+}
+function courseDetails(id){details(id,'course')}
+
+
+function readAdUrl(value,type){const url=cleanMediaUrl(value,type==='video'?'video':'advertisement image');if(!url)throw new Error('Enter an advertisement media URL.');return url;}
+function ensureAdList(){
+ state.ads=state.ads||{enabled:false,repeat:0,items:[]};
+ if(!Array.isArray(state.ads.items)){
+  const old=state.ads;
+  state.ads.items=old.media?[{id:'legacy-ad',type:old.type||'image',media:old.media,title:old.title||'',description:old.description||'',link:old.link||''}]:[];
+ }
+}
+function renderSavedAds(){
+ ensureAdList();
+ const box=document.getElementById('savedAdsList');if(!box)return;
+ box.innerHTML=state.ads.items.map((a,i)=>`<div class="row" style="border-top:1px solid var(--line);padding:10px 0"><span><b>Ad ${i+1}:</b> ${esc(a.title|| (a.type==='video'?'Video advertisement':'Photo advertisement'))} <small class="muted">(${a.type==='video'?'Video':'Photo'})</small></span><button class="danger" onclick="deleteSavedAd(${i})">Delete</button></div>`).join('')||'<p class="muted">No advertisements added yet.</p>';
+}
+function loadAdForm(){
+ ensureAdList();const a=state.ads;
+ adEnabled.checked=!!a.enabled;adType.value='image';adRepeat.value=Number(a.repeat)||0;
+ adTitle.value='';adDescription.value='';adLink.value='';
+ adStatus.textContent=`${a.items.length} advertisement(s) saved. Add another advertisement using the form above.`;
+ renderSavedAds();
+}
+async function saveAdSettings(){
+ try{
+  const type=adType.value==='video'?'video':'image';
+  const media=readAdUrl(adMedia.value,type);ensureAdList();
+  state.ads.items.push({id:'ad-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),type,media,title:adTitle.value.trim(),description:adDescription.value.trim(),link:adLink.value.trim()});
+  state.ads.enabled=adEnabled.checked;
+  state.ads.repeat=Math.max(0,Math.min(1440,Number(adRepeat.value)||0));
+  if(await persist()){
+   adMedia.value='';adTitle.value='';adDescription.value='';adLink.value='';
+   adStatus.textContent=`Advertisement added. ${state.ads.items.length} advertisement(s) saved.`;
+   renderSavedAds();toast('Advertisement added');
+  }
+ }catch(e){toast(e.message||'Could not save ad settings.')}
+}
+async function deleteSavedAd(index){
+ ensureAdList();if(index<0||index>=state.ads.items.length)return;
+ state.ads.items.splice(index,1);
+ if(!state.ads.items.length)state.ads.enabled=false;
+ if(await persist()){renderSavedAds();adStatus.textContent=`${state.ads.items.length} advertisement(s) saved.`;toast('Advertisement deleted')}
+}
+async function disableAd(){
+ ensureAdList();state.ads.enabled=false;
+ if(await persist()){adEnabled.checked=false;adStatus.textContent='All advertisements are disabled.';toast('All ads disabled')}
+}
+let activeAdForLink=null;
+function closeAd(layer){if(layer)layer.remove();}
+function showAd(adOverride){
+ ensureAdList();
+ const a=adOverride||state.ads.items[Number(sessionStorage.getItem('storeAdRotationIndex')||0)%Math.max(1,state.ads.items.length)];
+ // Preview ads are allowed even when scheduled advertisements are disabled.
+ if((!adOverride&&!state.ads.enabled)||!a||!a.media||document.querySelector('.ad-overlay'))return false;
+ activeAdForLink=a;
+ const layer=document.createElement('div');layer.className='ad-overlay';
+ const media=a.type==='video'?`<video src="${a.media}" controls autoplay playsinline></video>`:`<img src="${a.media}" alt="Advertisement">`;
+ layer.innerHTML=`<div class="ad-box"><button class="ad-close" aria-label="Close advertisement">×</button><div class="ad-label">ADVERTISEMENT</div>${a.title?`<h2>${esc(a.title)}</h2>`:''}${media}${a.description?`<p>${esc(a.description)}</p>`:''}${a.link?'<button class="ad-learn-more" type="button">Learn More</button>':''}</div>`;
+ layer.querySelector('.ad-close').addEventListener('click',()=>closeAd(layer));
+ const learnMore=layer.querySelector('.ad-learn-more');if(learnMore)learnMore.addEventListener('click',openAdLink);
+ document.body.appendChild(layer);layer.addEventListener('click',e=>{if(e.target===layer)closeAd(layer)});return true;
+}
+function openAdLink(){const link=activeAdForLink?.link;if(!link)return;try{const u=new URL(link);if(u.protocol==='https:'||u.protocol==='http:')window.open(u.href,'_blank','noopener')}catch(e){}}
+function previewAd(){
+ try{const type=adType.value==='video'?'video':'image';const media=readAdUrl(adMedia.value,type);showAd({enabled:true,type,media,title:adTitle.value,description:adDescription.value,link:adLink.value})}catch(e){toast(e.message)}
+}
+let adScheduleTimer=null;
+function checkAndShowScheduledAd(reason='timer'){
+ ensureAdList();
+ const ads=state.ads.items;
+ if(!state.ads.enabled||!ads.length||document.querySelector('.ad-overlay'))return;
+ const last=Number(sessionStorage.getItem('storeAdLastShown')||0);
+ const repeat=Math.max(0,Number(state.ads.repeat)||0)*60000;
+ // With interval 0, show once on opening and then only after the visitor leaves
+ // the page and returns. This prevents focus events from repeatedly popping ads.
+ if(repeat===0){
+  if(reason==='start'&&!last || reason==='resume'&&sessionStorage.getItem('storeAdWasHidden')==='1'){
+   const idx=Number(sessionStorage.getItem('storeAdRotationIndex')||0)%ads.length;
+   if(showAd(ads[idx])){
+    sessionStorage.setItem('storeAdRotationIndex',String((idx+1)%ads.length));
+    sessionStorage.setItem('storeAdLastShown',String(Date.now()));
+    sessionStorage.removeItem('storeAdWasHidden');
+   }
+  }
+  return;
+ }
+ if(!last||Date.now()-last>=repeat){
+  const idx=Number(sessionStorage.getItem('storeAdRotationIndex')||0)%ads.length;
+  if(showAd(ads[idx])){
+   sessionStorage.setItem('storeAdRotationIndex',String((idx+1)%ads.length));
+   sessionStorage.setItem('storeAdLastShown',String(Date.now()));
+  }
+ }
+}
+function startAdSchedule(){
+ if(adScheduleTimer){clearInterval(adScheduleTimer);adScheduleTimer=null}
+ checkAndShowScheduledAd('start');
+ const repeat=Math.max(0,Number(state.ads?.repeat)||0)*60000;
+ if(repeat>0)adScheduleTimer=setInterval(()=>checkAndShowScheduledAd('timer'),Math.max(15000,Math.min(30000,repeat)));
+}
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){sessionStorage.setItem('storeAdWasHidden','1');}
+ else checkAndShowScheduledAd('resume');
+});
+window.addEventListener('pageshow',()=>checkAndShowScheduledAd('resume'));
+
+function openPhoto(src){const layer=document.createElement('div');layer.className='photo-viewer';layer.innerHTML=`<button aria-label="Close image" onclick="this.parentElement.remove()">×</button><img src="${src}" draggable="false" oncontextmenu="return false" alt="Full-screen photo">`;layer.addEventListener('click',e=>{if(e.target===layer)layer.remove()});document.body.appendChild(layer)}
+function addCart(id){if(!state.cart.includes(id))state.cart.push(id);persist();render();toast('Added to your list')}
+function renderCart(){let items=state.cart.map(id=>state.products.find(p=>p.id===id)).filter(Boolean);cartItems.innerHTML=items.length?items.map(p=>`<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><span>${esc(p.name)} — ₹${price(p).toFixed(2)}</span><button class="danger" onclick="removeCart('${p.id}')">Remove</button></div>`).join('')+`<h3 style="margin-top:15px">Total: ₹${items.reduce((a,p)=>a+price(p),0).toFixed(2)}</h3><p class="muted">Checkout/payment must be connected to a secure payment provider before accepting real payments.</p>`:'<div class="empty">Your list is empty.</div>'}
+function removeCart(id){state.cart=state.cart.filter(x=>x!==id);persist();render()}
+function showCart(){showView('listView',null)}
+// Press and hold only the first letter M in My List for 1.5 seconds to open Admin Login.
+(()=>{const trigger=document.getElementById('myListAdminTrigger');if(!trigger)return;let holdTimer=null;let fired=false;const cancel=()=>{if(holdTimer!==null){clearTimeout(holdTimer);holdTimer=null}};const start=e=>{if(e.type==='pointerdown'&&e.button!==undefined&&e.button!==0)return;cancel();fired=false;holdTimer=setTimeout(()=>{holdTimer=null;fired=true;openAdmin()},1500)};trigger.addEventListener('pointerdown',start);trigger.addEventListener('touchstart',start,{passive:true});['pointerup','pointercancel','pointerleave','touchend','touchcancel'].forEach(ev=>trigger.addEventListener(ev,cancel));trigger.addEventListener('contextmenu',e=>e.preventDefault());trigger.addEventListener('click',e=>{if(fired){e.preventDefault();e.stopPropagation();fired=false}},true);})();
+function youtubeEmbed(url){
+ try{
+  const u=new URL(url);let id='';
+  if(u.hostname.includes('youtu.be')) id=u.pathname.slice(1);
+  else if(u.hostname.includes('youtube.com')) id=u.searchParams.get('v')||((u.pathname.match(/\/embed\/([^/]+)/)||[])[1])||'';
+  return id?`https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}`:'';
+ }catch(e){return ''}
+}
+function details(id,kind='item'){
+ let p=kind==='course'?state.courses.find(x=>x.id===id):state.products.find(x=>x.id===id);if(!p)return;
+ const gallery=(p.gallery||[]).filter(Boolean);
+ const video=youtubeEmbed(p.youtube||'');
+ const offer=discountFor(p);
+ document.getElementById('productDetailContent').innerHTML=`
+  <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+   ${p.image?`<div class="product-photo-frame main"><img class="protected-photo" loading="lazy" draggable="false" oncontextmenu="return false" onclick="openPhoto(this.src)" src="${p.image}" alt="${esc(p.name)} logo" style="cursor:zoom-in"></div>`:''}
+   <div style="flex:1;min-width:180px"><h1 style="margin-bottom:6px">${esc(p.name)}</h1><p class="muted">${esc(p.desc||'')}</p><div>${offer>0&&!p.free?`<span class="old">₹${Number(p.price).toFixed(2)}</span>`:''}${displayPrice(p)?`<span class="price">${displayPrice(p)}</span>`:''}${Number.isFinite(Number(p.rating))&&p.rating!==''&&p.rating!=null?`<span class="rating"><span class="rating-number">${Number(p.rating).toFixed(1)}</span><span class="star" aria-hidden="true">★</span></span>`:''}${offer>0?`<span class="badge ${offer>=100?'free-badge':''}">${offerText(p)}</span>`:''}</div>${voteMarkup(p,kind)}</div>
+  </div>
+  ${gallery.length?`<h2 style="margin-top:28px">Photo Gallery</h2><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,145px),1fr));gap:12px">${gallery.map(src=>`<div class="gallery-frame"><img class="protected-photo" loading="lazy" draggable="false" oncontextmenu="return false" onclick="openPhoto(this.src)" src="${src}" alt="${esc(p.name)} photo"></div>`).join('')}</div>`:''}
+  ${video?`<h2 style="margin-top:28px">Related YouTube Video</h2><div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:14px"><iframe src="${video}" title="${esc(p.name)} YouTube video" style="position:absolute;inset:0;width:100%;height:100%;border:0" allowfullscreen loading="lazy"></iframe></div>`:(p.youtube?`<p class="muted">YouTube link: <a href="${esc(p.youtube)}" target="_blank" rel="noopener">Watch video</a></p>`:'')}
+  <h2 style="margin-top:28px">Description</h2><p style="line-height:1.7;white-space:pre-wrap">${esc(p.longDesc||p.desc||'')}</p>
+  ${p.details?`<h2 style="margin-top:24px">Features & Details</h2><p style="line-height:1.7;white-space:pre-wrap">${esc(p.details)}</p>`:''}
+  ${kind==='course'?'':`<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:24px"><button onclick="showView('contactView',document.querySelector('nav button:last-child'));window.scrollTo({top:0,behavior:'smooth'})">Take now</button><button class="secondary" onclick="addCart('${p.id}')">＋ Add to My List</button></div>`}`;
+ showView('productDetailView',null);window.scrollTo({top:0,behavior:'smooth'});
+}
+function closeModal(){modal.classList.add('hidden')}
+function updateThemeButton(){const isDark=document.body.classList.contains('dark');const icon=document.getElementById('themeIcon');const button=document.getElementById('themeToggle');if(icon)icon.textContent=isDark?'☀':'☾';if(button){button.setAttribute('aria-label',isDark?'Switch to light mode':'Switch to dark mode');button.title=isDark?'Switch to light mode':'Switch to dark mode'}}
+function toggleDark(){document.body.classList.toggle('dark');localStorage.setItem('storeDark',document.body.classList.contains('dark')?'1':'0');updateThemeButton()}
+function scrollCourses(){showView('coursesView',document.querySelector('nav button:nth-child(3)'))}
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.protected-photo'))e.preventDefault()});document.addEventListener('dragstart',e=>{if(e.target.closest('.protected-photo'))e.preventDefault()});if(localStorage.getItem('storeDark')==='1')document.body.classList.add('dark');updateThemeButton();initializeStore();
+</script>
+<script>
+// Keep Admin access out of the visitor bottom navigation for every login state.
+document.querySelectorAll('nav #navAdmin, nav button[onclick*="openAdmin"]').forEach(button=>button.remove());
+</script>
+</body>
+</html>
