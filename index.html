@@ -177,9 +177,25 @@ body.dark{--bg:#151521;--card:#202031;--text:#f3f2fb;--muted:#aaa8bd;--line:#393
 .photo-viewer img{display:block!important;width:auto!important;height:auto!important;max-width:96vw!important;max-height:calc(100dvh - 90px)!important;object-fit:contain!important;margin:auto!important}
 .photo-viewer button{position:absolute!important;top:12px!important;right:14px!important;width:42px!important;height:42px!important;padding:0!important;border-radius:50%!important;background:#fff!important;color:#222!important;font-size:28px!important;line-height:1!important;z-index:2!important}
 @media(max-width:600px){.product-photo-frame.main{width:116px;height:116px}.gallery-frame{aspect-ratio:4/3}}
+
+/* Minimal startup loader: spinner only, no logo or text */
+#rev-loader{
+ position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;
+ background:var(--bg,#f7f7fb);opacity:1;visibility:visible;
+ transition:opacity .25s ease,visibility .25s ease;
+}
+#rev-loader.rev-loader-hide{opacity:0;visibility:hidden;pointer-events:none}
+.rev-loader-spinner{width:34px;height:34px;border:3px solid var(--line,#e8e7ef);
+ border-top-color:var(--primary,#2878f0);border-radius:50%;animation:rev-spin .7s linear infinite}
+@keyframes rev-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#rev-loader{transition:none}.rev-loader-spinner{animation:none}}
+
 </style>
 </head>
 <body>
+<div id="rev-loader" role="status" aria-live="polite" aria-label="Loading">
+ <div class="rev-loader-spinner" aria-hidden="true"></div>
+</div>
 
 <header>
  <div class="brand"><img id="logoView" alt="Logo" src="" onerror="this.style.display='none'"><div><span id="brandName">Revelio Store</span><small id="brandTagline">Digital Store</small></div></div>
@@ -385,6 +401,8 @@ async function persist(){
  }
 }
 async function initializeStore(){
+ // Show the cached homepage immediately; cloud data refreshes in the background.
+ try{render();showView('homeView',document.querySelector('nav button:nth-child(1)'));startAdSchedule();}catch(e){console.warn('Initial homepage render:',e)}
  try {
  if(!window.firebaseReady){await new Promise(resolve=>{const timer=setTimeout(resolve,5000);window.addEventListener('revelio-firebase-ready',()=>{clearTimeout(timer);resolve()},{once:true})})}
  try{
@@ -473,7 +491,7 @@ document.getElementById('offers').innerHTML=state.products.filter(p=>discountFor
 document.getElementById('courses').innerHTML=courseMatches.map(c=>productCard({...c,type:'course'})).join('')||'<div class="empty">No courses found.</div>';
 document.getElementById('courseCount').textContent=courseMatches.length+' courses';
 document.getElementById('standaloneProductCount').textContent=standalone.length+' products';
-document.getElementById('cartCount').textContent=state.cart.length;renderContact();document.getElementById('cartCount').textContent=state.cart.length;renderContact();
+updateCartCount();renderContact();
 let b=document.getElementById('banner');if(state.banner&&state.banner.image){b.style.display='block';document.getElementById('bannerImage').src=state.banner.image;document.getElementById('bannerCopy').innerHTML=`<h2>${esc(state.banner.title||'')}</h2><p>${esc(state.banner.desc||'')}</p>${state.banner.button?`<button>${esc(state.banner.button)}</button>`:''}`}else b.style.display='none';renderAdminLists();renderAdminOverview();renderCart()}
 function renderContact(){
  const st=state.settings||{};const links=document.getElementById('contactLinks');
@@ -749,9 +767,10 @@ document.addEventListener('visibilitychange',()=>{
 window.addEventListener('pageshow',()=>checkAndShowScheduledAd('resume'));
 
 function openPhoto(src){const layer=document.createElement('div');layer.className='photo-viewer';layer.innerHTML=`<button aria-label="Close image" onclick="this.parentElement.remove()">×</button><img src="${src}" draggable="false" oncontextmenu="return false" alt="Full-screen photo">`;layer.addEventListener('click',e=>{if(e.target===layer)layer.remove()});document.body.appendChild(layer)}
-function addCart(id){if(!state.cart.includes(id))state.cart.push(id);persist();render();toast('Added to your list')}
-function renderCart(){let items=state.cart.map(id=>state.products.find(p=>p.id===id)).filter(Boolean);cartItems.innerHTML=items.length?items.map(p=>`<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><span>${esc(p.name)} — ₹${price(p).toFixed(2)}</span><button class="danger" onclick="removeCart('${p.id}')">Remove</button></div>`).join('')+`<h3 style="margin-top:15px">Total: ₹${items.reduce((a,p)=>a+price(p),0).toFixed(2)}</h3><p class="muted">Checkout/payment must be connected to a secure payment provider before accepting real payments.</p>`:'<div class="empty">Your list is empty.</div>'}
-function removeCart(id){state.cart=state.cart.filter(x=>x!==id);persist();render()}
+function updateCartCount(){const count=Array.isArray(state.cart)?state.cart.length:0;const badge=document.getElementById('cartCount');if(badge)badge.textContent=String(count)}
+function addCart(id){if(!state.cart.includes(id)){state.cart.push(id);persist();render();toast('Added to your list')}else{updateCartCount();toast('Already added to your list')}}
+function renderCart(){let items=state.cart.map(id=>state.products.find(p=>p.id===id)).filter(Boolean);updateCartCount();cartItems.innerHTML=items.length?items.map(p=>`<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><span>${esc(p.name)} — ₹${price(p).toFixed(2)}</span><button class="danger" onclick="removeCart('${p.id}')">Remove</button></div>`).join('')+`<h3 style="margin-top:15px">Total: ₹${items.reduce((a,p)=>a+price(p),0).toFixed(2)}</h3><p class="muted">Checkout/payment must be connected to a secure payment provider before accepting real payments.</p>`:'<div class="empty">Your list is empty.</div>'}
+function removeCart(id){state.cart=state.cart.filter(x=>x!==id);persist();updateCartCount();render()}
 function showCart(){showView('listView',null)}
 // Press and hold only the first letter M in My List for 1.5 seconds to open Admin Login.
 (()=>{const trigger=document.getElementById('myListAdminTrigger');if(!trigger)return;let holdTimer=null;let fired=false;const cancel=()=>{if(holdTimer!==null){clearTimeout(holdTimer);holdTimer=null}};const start=e=>{if(e.type==='pointerdown'&&e.button!==undefined&&e.button!==0)return;cancel();fired=false;holdTimer=setTimeout(()=>{holdTimer=null;fired=true;openAdmin()},1500)};trigger.addEventListener('pointerdown',start);trigger.addEventListener('touchstart',start,{passive:true});['pointerup','pointercancel','pointerleave','touchend','touchcancel'].forEach(ev=>trigger.addEventListener(ev,cancel));trigger.addEventListener('contextmenu',e=>e.preventDefault());trigger.addEventListener('click',e=>{if(fired){e.preventDefault();e.stopPropagation();fired=false}},true);})();
@@ -784,7 +803,21 @@ function closeModal(){modal.classList.add('hidden')}
 function updateThemeButton(){const isDark=document.body.classList.contains('dark');const icon=document.getElementById('themeIcon');const button=document.getElementById('themeToggle');if(icon)icon.textContent=isDark?'☀':'☾';if(button){button.setAttribute('aria-label',isDark?'Switch to light mode':'Switch to dark mode');button.title=isDark?'Switch to light mode':'Switch to dark mode'}}
 function toggleDark(){document.body.classList.toggle('dark');localStorage.setItem('storeDark',document.body.classList.contains('dark')?'1':'0');updateThemeButton()}
 function scrollCourses(){showView('coursesView',document.querySelector('nav button:nth-child(3)'))}
-document.addEventListener('contextmenu',e=>{if(e.target.closest('.protected-photo'))e.preventDefault()});document.addEventListener('dragstart',e=>{if(e.target.closest('.protected-photo'))e.preventDefault()});if(localStorage.getItem('storeDark')==='1')document.body.classList.add('dark');updateThemeButton();initializeStore();
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.protected-photo'))e.preventDefault()});document.addEventListener('dragstart',e=>{if(e.target.closest('.protected-photo'))e.preventDefault()});if(localStorage.getItem('storeDark')==='1')document.body.classList.add('dark');updateThemeButton();
+
+// Show a clean spinner for 1.5 seconds, then reveal the homepage.
+// Store data refresh continues in the background so slow Firestore requests cannot block the page.
+(()=>{
+ const loader=document.getElementById('rev-loader');
+ const startedAt=Date.now();
+ try{render();showView('homeView',document.querySelector('nav button:nth-child(1)'));startAdSchedule();}catch(e){console.warn('Initial homepage display:',e)}
+ // Load IndexedDB / Firestore asynchronously; initializeStore refreshes the page when data arrives.
+ initializeStore().catch(error=>console.error('Background store loading:',error));
+ const remaining=Math.max(0,1500-(Date.now()-startedAt));
+ setTimeout(()=>{
+  if(loader){loader.classList.add('rev-loader-hide');setTimeout(()=>loader.remove(),300);}
+ },remaining);
+})();
 </script>
 <script>
 // Keep Admin access out of the visitor bottom navigation for every login state.
