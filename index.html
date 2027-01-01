@@ -70,6 +70,7 @@ body.dark{--bg:#151521;--card:#202031;--text:#f3f2fb;--muted:#aaa8bd;--line:#393
 .card-actions button:first-child,
 .card-actions button:last-child {background:#2878f0;color:#fff;border-color:#2878f0}
 .card-actions button:first-child {box-shadow:0 2px 6px #2878f033}
+.card-actions button:first-child.in-bag {background:#ffd600;color:#242424;border-color:#e6bd00;box-shadow:0 2px 7px #e6bd0044;font-weight:900}
 .card-actions button:last-child {box-shadow:0 3px 8px #2878f033}
 #bagButton {background:#e5484d;color:#fff}
 #bagButton:hover {background:#cc353b}
@@ -235,7 +236,7 @@ body.dark{--bg:#151521;--card:#202031;--text:#f3f2fb;--muted:#aaa8bd;--line:#393
    <div class="admin-stat"><span class="admin-stat-icon">🎁</span><div><div class="admin-stat-label">Active Offers</div><strong id="adminOfferTotal">0</strong></div></div>
   </div>
   <div class="tabs">
-   <button class="active" onclick="setAdminType('app',this)">Apps</button><button onclick="adminTab('coursesAdmin',this)">Courses</button><button onclick="setAdminType('product',this)">Products</button><button onclick="adminTab('offersAdmin',this)">Offers</button><button onclick="adminTab('bannerAdmin',this)">Homepage Poster</button><button onclick="adminTab('adsAdmin',this)">Ads</button><button onclick="adminTab('settingsAdmin',this)">Website Settings</button>
+   <button class="active" onclick="setAdminType('app',this)">Apps</button><button onclick="adminTab('coursesAdmin',this)">Courses</button><button onclick="setAdminType('product',this)">Products</button><button onclick="adminTab('offersAdmin',this)">Offers</button><button onclick="adminTab('bannerAdmin',this)">Homepage Poster</button><button onclick="adminTab('adsAdmin',this)">Ads</button><button onclick="adminTab('settingsAdmin',this)">Website Settings</button><button onclick="adminTab('positionAdmin',this);renderPositionEditor()">Position Edit</button>
   </div>
   <div id="productsAdmin" class="admin-tab panel">
    <h2 id="productAdminHeading">Add / Edit App</h2><input id="editId" type="hidden">
@@ -257,6 +258,7 @@ body.dark{--bg:#151521;--card:#202031;--text:#f3f2fb;--muted:#aaa8bd;--line:#393
    </div><div class="row" style="margin-top:12px"><button onclick="saveProduct()">Save</button><button class="secondary" onclick="clearProductForm()">Clear form</button></div>
    <h3 style="margin-top:24px">Existing products</h3><div id="adminProducts"></div>
   </div>
+  <div id="positionAdmin" class="admin-tab panel hidden"><h2>Position Edit</h2><p class="muted">Choose a section, then use the arrows to change the order visitors see. New items are automatically added to the top.</p><div class="field"><label for="positionType">Choose list</label><select id="positionType" onchange="renderPositionEditor()"><option value="app">Apps</option><option value="course">Courses</option><option value="product">Products</option></select></div><div id="positionItems" style="margin-top:14px"></div></div>
   <div id="offersAdmin" class="admin-tab panel hidden"><h2>Global Offers</h2><p class="muted">Set one offer for all apps/products here, or set a different offer for each item in Manage Apps → Edit App. An individual offer overrides the global offer.</p><div class="field"><label>Discount percentage</label><input id="discount" type="number" min="0" max="100" placeholder="20"></div><div class="form-grid" style="margin-top:12px"><div class="field full"><label>Offer heading</label><input id="globalOfferHeading" type="text" placeholder="New Year Mega Offer"></div><div class="field"><label>Timer — hours</label><input id="offerHours" type="number" min="0" max="999" value="0"></div><div class="field"><label>Timer — minutes</label><input id="offerMinutes" type="number" min="0" max="59" value="30"></div><div class="field"><label>Timer — seconds</label><input id="offerSeconds" type="number" min="0" max="59" value="0"></div></div><div class="row" style="margin-top:12px"><button onclick="applyDiscount()">Apply offer</button><button class="secondary" onclick="removeDiscount()">Remove all offers</button></div><p id="offerStatus" class="muted"></p></div>
   <div id="bannerAdmin" class="admin-tab panel hidden"><h2>Homepage Banner Management</h2><div class="field"><label>Promotional poster image URL (paste link)</label><input id="posterFile" type="url" placeholder="https://i.ibb.co/..." inputmode="url"></div><div class="form-grid" style="margin-top:10px"><div class="field"><label>Banner title</label><input id="posterTitle"></div><div class="field"><label>Button text (optional)</label><input id="posterButton"></div><div class="field full"><label>Short description</label><textarea id="posterDesc"></textarea></div></div><div class="row" style="margin-top:12px"><button onclick="saveBanner()">Save banner</button><button class="secondary" onclick="removeBanner()">Remove banner</button></div><p class="muted">The latest saved poster is shown at the top of the homepage.</p></div>
   <div id="settingsAdmin" class="admin-tab panel hidden"><h2>Website Settings</h2><div class="form-grid">
@@ -475,7 +477,8 @@ function productCard(p){
  const offer=discountFor(p),discounted=offer>0,rating=Number(p.rating);
  const kind=p.type==='course'?'course':'item';
  const detailLabel=kind==='course'?'COURSE DETAILS':'APP DETAIL';
- const plus=kind==='course'?'':`<button class="secondary" aria-label="Add ${esc(p.name)} to list" onclick="addCart('${p.id}')">＋</button>`;
+ const inBag=Array.isArray(state.cart)&&state.cart.includes(p.id);
+ const plus=kind==='course'?'':`<button class="secondary bag-add-btn ${inBag?'in-bag':''}" aria-label="${inBag?'Remove':'Add'} ${esc(p.name)} ${inBag?'from':'to'} bag" title="${inBag?'Saved in bag':'Add to bag'}" onclick="addCart('${p.id}')">${inBag?'✓':'＋'}</button>`;
  return `<article class="card">
   ${p.image?`<img class="product-img protected-photo" src="${p.image}" alt="${esc(p.name)}" draggable="false" oncontextmenu="return false" onclick="openPhoto(this.src)" style="cursor:zoom-in">`:`<div class="product-img" aria-hidden="true"></div>`}
   <div class="card-body"><h3>${esc(p.name)}</h3>${p.desc?`<p class="muted">${esc(p.desc)}</p>`:''}
@@ -617,7 +620,7 @@ async function saveProduct(){
   const enteredGallery=galleryUrls(document.getElementById('pGallery').value);
   const gallery=enteredGallery.length?enteredGallery:(old?.gallery||[]);
   const p={id:editId||String(Date.now()),type:document.getElementById('pType').value||'app',name,price:pr,desc:document.getElementById('pDesc').value,longDesc:document.getElementById('pLongDesc').value,details:document.getElementById('pDetails').value,youtube:document.getElementById('pYoutube').value.trim(),rating:document.getElementById('pRating').value===''?(old?.rating??''):Math.max(0,Math.min(5,Number(document.getElementById('pRating').value))),discount:document.getElementById('pDiscount').value===''?'':Math.max(0,Math.min(100,Number(document.getElementById('pDiscount').value))),free:document.getElementById('pFree').checked,likes:nonNegativeCount(document.getElementById('pLikes').value),dislikes:nonNegativeCount(document.getElementById('pDislikes').value),image:image||old?.image||'',gallery};
-  if(old)state.products=state.products.map(x=>x.id===p.id?p:x);else state.products.push(p);
+  if(old)state.products=state.products.map(x=>x.id===p.id?p:x);else state.products.unshift(p);
   const saved=await persist();if(!saved)return;clearProductForm();render();toast('Details saved successfully');
  }catch(error){
   console.error('Save product failed:',error);
@@ -680,7 +683,7 @@ async function saveCourse(){
    desc:cDesc.value,longDesc:cLongDesc.value,details:cDetails.value,youtube:cYoutube.value.trim(),
    image:image||old?.image||'',gallery:uploaded.length?uploaded:(old?.gallery||[])
   };
-  if(old)state.courses=state.courses.map(c=>c.id===id?course:c);else state.courses.push(course);
+  if(old)state.courses=state.courses.map(c=>c.id===id?course:c);else state.courses.unshift(course);
   if(await persist()){clearCourseForm();render();toast('Course saved successfully')}
  }catch(e){console.error(e);toast(e.message||'Could not save course')}
 }
@@ -698,6 +701,23 @@ function editCourse(id){
 async function deleteCourse(id){
  if(!confirm('Delete this course from the website?'))return;
  state.courses=state.courses.filter(c=>c.id!==id);if(await persist())render();
+}
+function renderPositionEditor(){
+ const type=document.getElementById('positionType')?.value||'app';
+ const list=type==='course'?state.courses:state.products.filter(p=>(p.type||'app')===type);
+ const box=document.getElementById('positionItems');if(!box)return;
+ box.innerHTML=list.length?list.map((item,index)=>`<div class="row" style="border-top:1px solid var(--line);padding:10px 0;gap:8px"><span style="flex:1;min-width:0"><strong>${index+1}.</strong> ${esc(item.name||'Untitled')}</span><button class="secondary" ${index===0?'disabled':''} onclick="moveItemPosition('${type}','${item.id}',-1)">↑</button><button class="secondary" ${index===list.length-1?'disabled':''} onclick="moveItemPosition('${type}','${item.id}',1)">↓</button></div>`).join(''):'<p class="muted">No items in this list yet.</p>';
+}
+async function moveItemPosition(type,id,direction){
+ let list;
+ if(type==='course')list=state.courses;
+ else list=state.products.filter(p=>(p.type||'app')===type);
+ const index=list.findIndex(item=>item.id===id),next=index+direction;
+ if(index<0||next<0||next>=list.length)return;
+ [list[index],list[next]]=[list[next],list[index]];
+ if(type==='course')state.courses=list;
+ else{const ids=list.map(item=>item.id),byId=new Map(state.products.map(item=>[item.id,item]));const reordered=ids.map(itemId=>byId.get(itemId));let cursor=0;state.products=state.products.map(item=>(item.type||'app')===type?reordered[cursor++]:item)}
+ if(await persist()){render();renderPositionEditor();}
 }
 function courseDetails(id){details(id,'course')}
 
@@ -807,7 +827,7 @@ window.addEventListener('pageshow',()=>checkAndShowScheduledAd('resume'));
 
 function openPhoto(src){const layer=document.createElement('div');layer.className='photo-viewer';layer.innerHTML=`<button aria-label="Close image" onclick="this.parentElement.remove()">×</button><img src="${src}" draggable="false" oncontextmenu="return false" alt="Full-screen photo">`;layer.addEventListener('click',e=>{if(e.target===layer)layer.remove()});document.body.appendChild(layer)}
 function updateCartCount(){const count=Array.isArray(state.cart)?state.cart.length:0;const badge=document.getElementById('cartCount');if(badge)badge.textContent=String(count)}
-function addCart(id){if(!state.cart.includes(id)){state.cart.push(id);persist();render();toast('Added to your list')}else{updateCartCount();toast('Already added to your list')}}
+function addCart(id){if(!Array.isArray(state.cart))state.cart=[];if(!state.cart.includes(id)){state.cart.push(id);persist();render();toast('Added to your bag')}else{state.cart=state.cart.filter(itemId=>itemId!==id);persist();render();toast('Removed from your bag')}}
 function renderCart(){let items=state.cart.map(id=>state.products.find(p=>p.id===id)).filter(Boolean);updateCartCount();cartItems.innerHTML=items.length?items.map(p=>`<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><span>${esc(p.name)} — ₹${price(p).toFixed(2)}</span><button class="danger" onclick="removeCart('${p.id}')">Remove</button></div>`).join('')+`<h3 style="margin-top:15px">Total: ₹${items.reduce((a,p)=>a+price(p),0).toFixed(2)}</h3><p class="muted">Checkout/payment must be connected to a secure payment provider before accepting real payments.</p>`:'<div class="empty">Your list is empty.</div>'}
 function removeCart(id){state.cart=state.cart.filter(x=>x!==id);persist();updateCartCount();render()}
 function showCart(){showView('listView',null)}
