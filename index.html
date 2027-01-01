@@ -54,7 +54,7 @@ nav button{background:transparent;color:var(--muted);padding:9px 11px;font-size:
 .contact-list{display:flex;flex-direction:column;gap:0}.contact-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 4px;border-bottom:1px solid var(--line);color:var(--text);text-decoration:none;font-weight:650}.contact-item:last-child{border-bottom:0}.contact-item span:last-child{color:var(--primary);font-size:13px}.contact-item:active{opacity:.7}
 footer{text-align:center;color:var(--muted);padding:30px 10px;font-size:13px}
 .modal{position:fixed;inset:0;background:#14132299;display:grid;place-items:center;padding:18px;z-index:10}.modal-box{width:min(520px,100%);max-height:90vh;overflow:auto;background:white;border-radius:16px;padding:20px}
-#toast{position:fixed;top:75px;right:16px;background:#222;color:#fff;padding:12px 16px;border-radius:10px;display:none;z-index:20}
+#toast{position:fixed;top:75px;right:16px;max-width:calc(100vw - 32px);background:#222;color:#fff;padding:12px 16px;border-radius:10px;display:none;z-index:20;pointer-events:none;box-shadow:0 5px 18px #0003}
 body.dark{--bg:#151521;--card:#202031;--text:#f3f2fb;--muted:#aaa8bd;--line:#39384c;--secondary:#30294b}body.dark input,body.dark textarea,body.dark select{background:#29283a;color:#fff;border-color:var(--line)}body.dark nav,body.dark header{background:#202031}
 
 .admin-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0 22px}
@@ -445,6 +445,7 @@ async function initializeStore(){
   catch(e){console.error('Local backup load failed:',e)}
   
  }
+ cleanCart();
  await persist();
  render();
  showView('homeView',document.querySelector('nav button:nth-child(1)'));
@@ -826,10 +827,37 @@ document.addEventListener('visibilitychange',()=>{
 window.addEventListener('pageshow',()=>checkAndShowScheduledAd('resume'));
 
 function openPhoto(src){const layer=document.createElement('div');layer.className='photo-viewer';layer.innerHTML=`<button aria-label="Close image" onclick="this.parentElement.remove()">×</button><img src="${src}" draggable="false" oncontextmenu="return false" alt="Full-screen photo">`;layer.addEventListener('click',e=>{if(e.target===layer)layer.remove()});document.body.appendChild(layer)}
-function updateCartCount(){const count=Array.isArray(state.cart)?state.cart.length:0;const badge=document.getElementById('cartCount');if(badge)badge.textContent=String(count)}
-function addCart(id){if(!Array.isArray(state.cart))state.cart=[];if(!state.cart.includes(id)){state.cart.push(id);persist();render();toast('Added to your bag')}else{state.cart=state.cart.filter(itemId=>itemId!==id);persist();render();toast('Removed from your bag')}}
-function renderCart(){let items=state.cart.map(id=>state.products.find(p=>p.id===id)).filter(Boolean);updateCartCount();cartItems.innerHTML=items.length?items.map(p=>`<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><span>${esc(p.name)} — ₹${price(p).toFixed(2)}</span><button class="danger" onclick="removeCart('${p.id}')">Remove</button></div>`).join('')+`<h3 style="margin-top:15px">Total: ₹${items.reduce((a,p)=>a+price(p),0).toFixed(2)}</h3><p class="muted">Checkout/payment must be connected to a secure payment provider before accepting real payments.</p>`:'<div class="empty">Your list is empty.</div>'}
-function removeCart(id){state.cart=state.cart.filter(x=>x!==id);persist();updateCartCount();render()}
+function cleanCart(){
+ const validIds=new Set((Array.isArray(state.products)?state.products:[]).map(p=>p&&p.id).filter(Boolean));
+ const current=Array.isArray(state.cart)?state.cart:[];
+ state.cart=[...new Set(current.filter(id=>validIds.has(id)))];
+}
+function updateCartCount(){
+ cleanCart();
+ const badge=document.getElementById('cartCount');
+ if(badge)badge.textContent=String(state.cart.length);
+}
+async function addCart(id){
+ cleanCart();
+ if(!state.products.some(p=>p.id===id))return;
+ if(!state.cart.includes(id)){
+  state.cart.push(id);
+  if(await persist()){render();toast('Added to your bag')}
+ }else{
+  state.cart=state.cart.filter(itemId=>itemId!==id);
+  if(await persist()){render();toast('Removed from your bag')}
+ }
+}
+function renderCart(){
+ cleanCart();
+ const items=state.cart.map(id=>state.products.find(p=>p.id===id)).filter(Boolean);
+ updateCartCount();
+ cartItems.innerHTML=items.length?items.map(p=>`<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><span>${esc(p.name)} — ₹${price(p).toFixed(2)}</span><button class="danger" onclick="removeCart('${p.id}')">Remove</button></div>`).join('')+`<h3 style="margin-top:15px">Total: ₹${items.reduce((a,p)=>a+price(p),0).toFixed(2)}</h3><p class="muted">Checkout/payment must be connected to a secure payment provider before accepting real payments.</p>`:'<div class="empty">Your list is empty.</div>';
+}
+async function removeCart(id){
+ state.cart=(Array.isArray(state.cart)?state.cart:[]).filter(x=>x!==id);
+ if(await persist()){updateCartCount();render()}
+}
 function showCart(){showView('listView',null)}
 // Press and hold only the first letter M in My List for 1.5 seconds to open Admin Login.
 (()=>{const trigger=document.getElementById('myListAdminTrigger');if(!trigger)return;let holdTimer=null;let fired=false;const cancel=()=>{if(holdTimer!==null){clearTimeout(holdTimer);holdTimer=null}};const start=e=>{if(e.type==='pointerdown'&&e.button!==undefined&&e.button!==0)return;cancel();fired=false;holdTimer=setTimeout(()=>{holdTimer=null;fired=true;openAdmin()},1500)};trigger.addEventListener('pointerdown',start);trigger.addEventListener('touchstart',start,{passive:true});['pointerup','pointercancel','pointerleave','touchend','touchcancel'].forEach(ev=>trigger.addEventListener(ev,cancel));trigger.addEventListener('contextmenu',e=>e.preventDefault());trigger.addEventListener('click',e=>{if(fired){e.preventDefault();e.stopPropagation();fired=false}},true);})();
