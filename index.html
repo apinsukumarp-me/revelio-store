@@ -36,7 +36,7 @@ body.dark #themeToggle{background:var(--card);color:var(--muted);border-color:va
 input,textarea,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;background:white;color:#222}
 main{max-width:1120px;margin:24px auto;padding:0 18px 100px}
 .banner{display:none;position:relative;margin-bottom:26px;border-radius:18px;overflow:hidden;background:var(--secondary);min-height:160px}
-.banner img{display:block;width:100%;max-height:340px;object-fit:cover}.banner-copy{padding:20px}
+.banner img{display:block;width:100%;height:auto;max-height:340px;aspect-ratio:16/9;object-fit:cover}.banner-copy{padding:20px}
 h1,h2,h3{margin:0 0 12px}.muted{color:var(--muted)}.section-head{display:flex;justify-content:space-between;align-items:center;margin:28px 0 14px}
 .grid{display:grid;grid-template-columns:1fr;gap:0}
 .card{display:flex;align-items:center;gap:10px;background:var(--card);border:0;border-bottom:1px solid var(--line);border-radius:0;overflow:hidden;box-shadow:none;padding:10px 12px;min-height:88px}
@@ -504,7 +504,7 @@ document.getElementById('courses').innerHTML=courseMatches.map(c=>productCard({.
 document.getElementById('courseCount').textContent=courseMatches.length+' courses';
 document.getElementById('standaloneProductCount').textContent=standalone.length+' products';
 updateCartCount();renderContact();
-let b=document.getElementById('banner');if(state.banner&&state.banner.image){b.style.display='block';document.getElementById('bannerImage').src=state.banner.image;document.getElementById('bannerCopy').innerHTML=`<h2>${esc(state.banner.title||'')}</h2><p>${esc(state.banner.desc||'')}</p>${state.banner.button?`<button>${esc(state.banner.button)}</button>`:''}`}else b.style.display='none';renderGlobalOfferTimer();renderAdminLists();renderAdminOverview();renderCart()}
+let b=document.getElementById('banner');if(state.banner&&state.banner.image){b.style.display='block';const bannerImage=document.getElementById('bannerImage');if(bannerImage.getAttribute('src')!==state.banner.image)bannerImage.src=state.banner.image;const bannerCopy=document.getElementById('bannerCopy');const nextBannerCopy=`<h2>${esc(state.banner.title||'')}</h2><p>${esc(state.banner.desc||'')}</p>${state.banner.button?`<button>${esc(state.banner.button)}</button>`:''}`;if(bannerCopy.innerHTML!==nextBannerCopy)bannerCopy.innerHTML=nextBannerCopy}else b.style.display='none';renderGlobalOfferTimer();renderAdminLists();renderAdminOverview();renderCart()}
 function renderContact(){
  const st=state.settings||{};const links=document.getElementById('contactLinks');
  if(!links)return;
